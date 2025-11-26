@@ -1,0 +1,1277 @@
+<form id="amazonFormSubmit" action="{{ route('products.amazon.submitDraftDirect') }}" method="post"
+    enctype="multipart/form-data">
+    @csrf
+    <div class="tab-content">
+        <div class="tab-pane fade active show" id="general" role="tabpanel" aria-labelledby="general-tab">
+            <div class="bg-white">
+
+                {{-- 1 --}}
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
+                        Item Name <span class="text-danger">*</span></label>
+                    <div class="col-xxl-9">
+                        <input type="text" class="form-control " name="item_name[0][value]"
+                            placeholder="Example: Sony QuietComfort Noise Cancelling Wireless Headphones"
+                            onchange="findItemName($(this).val())" required="" value="{{ $itemName ?? '' }}" />
+                            <input type="hidden" name="item_name[0][language_tag]" value="en_US"/>
+<input type="hidden" name="item_name[0][marketplace_id]" value="{{env('SPAPI_LWA_MARKETPLACE_ID')}}"/>
+                    </div>
+                </div>
+                {{-- 1 --}}
+
+                {{-- product Type --}}
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
+                        Product Type <span class="text-danger">*</span></label>
+                    <div class="col-xxl-9">
+                        <input type="text" class="form-control " name="searchbykeyword" id="searchbykeyword"
+                            placeholder="Select Product Type: Search for Category"
+                            onchange="findAmazonkeywords($(this).val())" style="display: none;" />
+                        <select class="form-control aiz-selectpicker" name="productType" id="productType"
+                            data-live-search="true" required>
+                            <option value="">{{ translate('Select Product Type') }}</option>
+                            @if (isset($productType))
+                                <option value="{{ $productType }}" selected>{{ strtoupper($productTypeText) }}</option>
+                            @endif
+                        </select>
+                    </div>
+                </div>
+                {{-- product Type --}}
+
+
+                {{-- item_type_keyword --}}
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
+                        Item Type Keyword <span class="text-danger">*</span></label>
+                    <div class="col-xxl-9">
+                        <input type="text" class="form-control " name="item_type_keyword[0][value]"
+                            placeholder="Tripod microphone stand" required="" />
+                    </div>
+                </div>
+                {{-- item_type_keyword --}}
+
+
+                {{-- Variations --}}
+                {{-- <div class="form-group row">
+                                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
+                                        Variations</label>
+                                    <div class="col-xxl-9">
+                                        <label class="aiz-checkbox">
+                                            <input type="checkbox" name="variations"
+                                                {{ old('variations') ? 'checked' : '' }} value="false">
+                                            <span
+                                                class="has-transition fs-12 fw-400 text-gray-dark hov-text-primary">{{ translate('This product has variations') }}</span>
+                                            <span class="aiz-square-check"></span>
+                                        </label>
+                                    </div>
+                                </div> --}}
+                {{-- Variations --}}
+
+                {{-- Brand Name --}}
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
+                        Brand Name <span class="text-danger">*</span></label>
+                    <div class="col-xxl-9">
+                        <select class="form-control aiz-selectpicker" name="brand[0][value]" id="brand"
+                            data-live-search="true">
+                            <option value="5 CORE" selected>{{ translate('5 CORE') }}</option>
+                        </select>
+                        <input type="hidden" name="brand[0][language_tag]" value="en_US"/>
+<input type="hidden" name="brand[0][marketplace_id]" value="{{env('SPAPI_LWA_MARKETPLACE_ID')}}"/>
+                    </div>
+                </div>
+                {{-- Brand Name --}}
+
+
+
+                {{-- External Product ID --}}
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
+                        External Product ID <span class="text-danger">*</span></label>
+                    <div class="col-xxl-9">
+                        <div class="row">
+                            <div class="col-xxl-6"><input type="text" class="form-control "
+                                    name="externally_assigned_product_identifier[0][value]"
+                                    placeholder="Example: 714532191586" /></div>
+                            <div class="col-xxl-6">
+                                <select class="form-control aiz-selectpicker"
+                                    name="externally_assigned_product_identifier[0][type]"
+                                    id="externally_assigned_product_identifier" data-live-search="true"
+                                    placeholder="Example: UPC">
+                                    <option value="asin">{{ translate('ASIN') }}</option>
+                                    <option value="upc" selected>{{ translate('UPC/EAN/GTIN') }}
+                                    </option>
+                                </select>
+                                <input type="hidden" name="externally_assigned_product_identifier[0][language_tag]" value="en_US"/>
+<input type="hidden" name="externally_assigned_product_identifier[0][marketplace_id]" value="{{env('SPAPI_LWA_MARKETPLACE_ID')}}"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {{-- External Product ID --}}
+
+                {{-- SKU --}}
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
+                        SKU <span class="text-danger">*</span></label>
+                    <div class="col-xxl-9">
+                        <input type="text" class="form-control " name="sku"
+                            placeholder="SKU Example: DEMO-SW-BLK-M" />
+                    </div>
+                </div>
+                {{-- SKU --}}
+
+
+            </div>
+        </div>
+        <div class="tab-pane fade" id="description" role="tabpanel" aria-labelledby="description-tab">
+            <div class="bg-white">
+
+                {{-- Product Description --}}
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
+                        Product Description <span class="text-danger">*</span></label>
+                    <div class="col-xxl-9">
+                        <textarea class="form-control" rows="3" name="product_description[0][value]"
+                            placeholder="Example: This summer, boots by Jette made from high quality suede leather are real gems. They visually highlight the craftsmanship and fine leather braid positioned at the top of the shaft"
+                            required=""></textarea>
+                            <input type="hidden" name="product_description[0][language_tag]" value="en_US"/>
+<input type="hidden" name="product_description[0][marketplace_id]" value="{{env('SPAPI_LWA_MARKETPLACE_ID')}}"/>
+                    </div>
+                </div>
+                {{-- Product Description --}}
+
+                {{-- Bullet Point --}}
+                <div id="bulletpoint_container">
+                    <div class="form-group row">
+                        <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
+                            Bullet Point <span class="text-danger">*</span></label>
+                        <div class="col-xxl-9">
+                            <textarea class="form-control" rows="2" name="bullet_point[0][value]"
+                                placeholder="Example: Breathable Leather Lining" required=""></textarea>
+                                <input type="hidden" name="bullet_point[0][language_tag]" value="en_US"/>
+<input type="hidden" name="bullet_point[0][marketplace_id]" value="{{env('SPAPI_LWA_MARKETPLACE_ID')}}"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="row offset-3">
+                    <button id="addmorebulletpoint" class="bg-transparent border-0">Add More</button>
+                    <button id="removelastbulletpoint" class="bg-transparent border-0">Remove
+                        Last</button>
+                </div>
+                {{-- Bullet Point --}}
+
+                {{-- Images --}}
+                <div class="form-group row mt-3">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
+                        Images <span class="text-danger">*</span></label>
+                    <div class="col-xxl-9">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="input-group d-block" data-toggle="aizuploader" data-type="image"
+                                    data-multiple="false">
+                                    <div class="input-group-prepend">
+                                        <div
+                                            class="input-group-text bg-soft-secondary font-weight-medium p-0 file-preview1">
+                                            <img src="{{ static_asset('assets/img/upload_placeholder.jpg') }}"
+                                                class="img-fluid">
+                                            {{-- {{ translate('Browse') }} --}}
+                                        </div>
+                                    </div>
+                                    <div class="form-control file-amount d-block w-100 text-center font-weight-bold">
+                                        {{ translate('MAIN') }}</div>
+                                    <input type="hidden" name="main_product_image_locator[0][media_location]"
+                                        value="" class="selected-files">
+                                        
+                                </div>
+                                <div class="file-preview box sm"></div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="input-group  d-block" data-toggle="aizuploader" data-type="image"
+                                    data-multiple="false">
+                                    <div class="input-group-prepend">
+                                        <div class="input-group-text bg-soft-secondary font-weight-medium p-0">
+                                            <img src="{{ static_asset('assets/img/upload_placeholder.jpg') }}"
+                                                class="img-fluid">
+                                            {{-- {{ translate('Browse') }} --}}
+                                        </div>
+                                    </div>
+                                    <div class="form-control file-amount d-block w-100 text-center font-weight-bold">
+                                        {{ translate('1') }}</div>
+                                    <input type="hidden" name="other_product_image_locator_1[0][media_location]"
+                                        value="" class="selected-files">
+                                </div>
+                                <div class="file-preview box sm"></div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="input-group" data-toggle="aizuploader" data-type="image"
+                                    data-multiple="false">
+                                    <div class="input-group-prepend">
+                                        <div class="input-group-text bg-soft-secondary font-weight-medium p-0">
+                                            <img src="{{ static_asset('assets/img/upload_placeholder.jpg') }}"
+                                                class="img-fluid">
+                                            {{-- {{ translate('Browse') }} --}}
+                                        </div>
+                                    </div>
+                                    <div class="form-control file-amount d-block w-100 text-center font-weight-bold">
+                                        {{ translate('2') }}</div>
+                                    <input type="hidden" name="other_product_image_locator_2[0][media_location]"
+                                        value="" class="selected-files">
+                                </div>
+                                <div class="file-preview box sm"></div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="input-group" data-toggle="aizuploader" data-type="image"
+                                    data-multiple="false">
+                                    <div class="input-group-prepend">
+                                        <div class="input-group-text bg-soft-secondary font-weight-medium p-0">
+                                            <img src="{{ static_asset('assets/img/upload_placeholder.jpg') }}"
+                                                class="img-fluid">
+                                            {{-- {{ translate('Browse') }} --}}
+                                        </div>
+                                    </div>
+                                    <div class="form-control file-amount d-block w-100 text-center font-weight-bold">
+                                        {{ translate('3') }}</div>
+                                    <input type="hidden" name="other_product_image_locator_3[0][media_location]"
+                                        value="" class="selected-files">
+                                </div>
+                                <div class="file-preview box sm"></div>
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+
+                            <div class="col-md-3">
+                                <div class="input-group" data-toggle="aizuploader" data-type="image"
+                                    data-multiple="false">
+                                    <div class="input-group-prepend">
+                                        <div class="input-group-text bg-soft-secondary font-weight-medium p-0">
+                                            <img src="{{ static_asset('assets/img/upload_placeholder.jpg') }}"
+                                                class="img-fluid">
+                                            {{-- {{ translate('Browse') }} --}}
+                                        </div>
+                                    </div>
+                                    <div class="form-control file-amount d-block w-100 text-center font-weight-bold">
+                                        {{ translate('4') }}</div>
+                                    <input type="hidden" name="other_product_image_locator_4[0][media_location]"
+                                        value="" class="selected-files">
+                                </div>
+                                <div class="file-preview box sm"></div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="input-group" data-toggle="aizuploader" data-type="image"
+                                    data-multiple="false">
+                                    <div class="input-group-prepend">
+                                        <div class="input-group-text bg-soft-secondary font-weight-medium p-0">
+                                            <img src="{{ static_asset('assets/img/upload_placeholder.jpg') }}"
+                                                class="img-fluid">
+                                            {{-- {{ translate('Browse') }} --}}
+                                        </div>
+                                    </div>
+                                    <div class="form-control file-amount d-block w-100 text-center font-weight-bold">
+                                        {{ translate('5') }}</div>
+                                    <input type="hidden" name="other_product_image_locator_5[0][media_location]"
+                                        value="" class="selected-files">
+                                </div>
+                                <div class="file-preview box sm"></div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="input-group" data-toggle="aizuploader" data-type="image"
+                                    data-multiple="false">
+                                    <div class="input-group-text bg-soft-secondary font-weight-medium p-0">
+                                        <div class="input-group-prepend">
+                                            <img src="{{ static_asset('assets/img/upload_placeholder.jpg') }}"
+                                                class="img-fluid">
+                                            {{-- {{ translate('Browse') }} --}}
+                                        </div>
+                                    </div>
+                                    <div class="form-control file-amount d-block w-100 text-center font-weight-bold">
+                                        {{ translate('6') }}</div>
+                                    <input type="hidden" name="other_product_image_locator_6[0][media_location]"
+                                        value="" class="selected-files">
+                                </div>
+                                <div class="file-preview box sm"></div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="input-group" data-toggle="aizuploader" data-type="image"
+                                    data-multiple="false">
+                                    <div class="input-group-prepend">
+                                        <div class="input-group-text bg-soft-secondary font-weight-medium p-0">
+                                            <img src="{{ static_asset('assets/img/upload_placeholder.jpg') }}"
+                                                class="img-fluid">
+                                            {{-- {{ translate('Browse') }} --}}
+                                        </div>
+                                    </div>
+                                    <div class="form-control file-amount d-block w-100 text-center font-weight-bold">
+                                        {{ translate('7') }}</div>
+                                    <input type="hidden" name="other_product_image_locator_7[0][media_location]"
+                                        value="" class="selected-files">
+                                </div>
+                                <div class="file-preview box sm"></div>
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+
+                            <div class="col-md-3">
+                                <div class="input-group" data-toggle="aizuploader" data-type="image"
+                                    data-multiple="false">
+                                    <div class="input-group-prepend">
+                                        <div class="input-group-text bg-soft-secondary font-weight-medium p-0">
+                                            <img src="{{ static_asset('assets/img/upload_placeholder.jpg') }}"
+                                                class="img-fluid">
+                                            {{-- {{ translate('Browse') }} --}}
+                                        </div>
+                                    </div>
+                                    <div class="form-control file-amount d-block w-100 text-center font-weight-bold">
+                                        {{ translate('8') }}</div>
+                                    <input type="hidden" name="other_product_image_locator_8[0][media_location]"
+                                        value="" class="selected-files">
+                                </div>
+                                <div class="file-preview box sm"></div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                {{-- Images --}}
+
+            </div>
+        </div>
+        <div class="tab-pane fade" id="product_details" role="tabpanel" aria-labelledby="product_details-tab">
+            <div class="bg-white">
+                {{-- customizations --}}
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
+                        Customizations</label>
+                    <div class="col-xxl-9">
+                        <b>Does this product have customizations?</b>
+                        <div class="row">
+                            <div class="col-1 radio mar-btm d-flex align-items-center">
+                                <input id="customization_yes" class="customization" type="radio"
+                                     value="yes">
+                                <label for="customization_yes" class="mb-0 ml-2">{{ translate('Yes') }}</label>
+                            </div>
+                            <div class="col-1 radio mar-btm d-flex align-items-center">
+                                <input id="customization_no" class="customization" type="radio"
+                                    value="no" checked>
+                                <label for="customization_no" class="mb-0 ml-2">{{ translate('No') }}</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {{-- customizations --}}
+
+
+                {{-- manufacturer --}}
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
+                        Manufacturer <span class="text-danger">*</span></label>
+                    <div class="col-xxl-9">
+                        <input type="text" class="form-control " name="manufacturer[0][value]"
+                            placeholder="Example: Nike, Procter & Gamble" required="" />
+                            <input type="hidden" name="manufacturer[0][language_tag]" value="en_US"/>
+<input type="hidden" name="manufacturer[0][marketplace_id]" value="{{env('SPAPI_LWA_MARKETPLACE_ID')}}"/>
+                    </div>
+                </div>
+                {{-- manufacturer --}}
+
+
+                {{-- number of items --}}
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
+                        Number of Items <span class="text-danger">*</span></label>
+                    <div class="col-xxl-9">
+                        <input type="text" class="form-control " name="number_of_items[0][value]"
+                            placeholder="Example: 5" required/>
+<input type="hidden" name="number_of_items[0][marketplace_id]" value="{{env('SPAPI_LWA_MARKETPLACE_ID')}}"/>
+                    </div>
+                </div>
+                {{-- number of items --}}
+
+            
+
+                {{-- Color  --}}
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
+                        Color </label>
+                    <div class="col-xxl-9">
+                        <input type="text" class="form-control " name="color[0][value]"
+                            placeholder="Cranberry" />
+                            <input type="hidden" name="color[0][language_tag]" value="en_US"/>
+<input type="hidden" name="color[0][marketplace_id]" value="{{env('SPAPI_LWA_MARKETPLACE_ID')}}"/>
+                    </div>
+                </div>
+                {{-- Color  --}}
+
+                {{-- Size  --}}
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
+                        Size </label>
+                    <div class="col-xxl-9">
+                        <input type="text" class="form-control " name="size[0][value]"
+                            placeholder="Example: Extra Large" />
+                            <input type="hidden" name="size[0][language_tag]" value="en_US"/>
+<input type="hidden" name="size[0][marketplace_id]" value="{{env('SPAPI_LWA_MARKETPLACE_ID')}}"/>
+                    </div>
+                </div>
+                {{-- Size  --}}
+
+
+
+                {{-- TEMPORARY FIELDS TO SINGLE PRODUCT --}}
+
+               
+                <hr>
+
+                {{-- Load Capacity --}}
+
+                <div class="row"><label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">Load Capacity</label></div>
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">Load Capacity <span class="text-danger">*</span></label>
+                    <div class="col-xxl-9"> <input type="text" class="form-control " name="load_capacity[0][value]" placeholder="Example: 3" required>
+<input type="hidden" name="load_capacity[0][marketplace_id]" value="{{env('SPAPI_LWA_MARKETPLACE_ID')}}"/>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;"> Load Capacity Unit <span class="text-danger">*</span></label>
+                    <div class="col-xxl-9"> <input type="text" class="form-control " name="load_capacity[0][unit]" placeholder="Example: 3" required>                    </div>
+                </div>
+
+                {{-- Load Capacity --}}
+
+                <hr>
+                {{-- Finish Type --}}
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">Finish Type</label>
+                    <div class="col-xxl-9">
+                        <select class="form-control aiz-selectpicker" placeholder="Example: Enamel" name="finish_type[0][value]" id="finish_type[0][value]" data-live-search="true" >
+                            <option>Select</option>
+                            <option value="Brushed">Brushed</option>
+                            <option value="Lacquered">Lacquered</option>
+                            <option value="Painted">Painted</option>
+                            <option value="Polished">Polished</option>
+                            <option value="Powder Coated">Powder Coated</option>
+                        </select>
+                        <input type="hidden" name="finish_type[0][language_tag]" value="en_US"/>
+<input type="hidden" name="finish_type[0][marketplace_id]" value="{{env('SPAPI_LWA_MARKETPLACE_ID')}}"/>
+                    </div>
+                </div>
+                {{-- Finish Type --}}
+
+              
+
+                <hr>
+
+                {{-- Item Dimensions L x W x H --}}
+                <div class="row"><label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">Item Dimensions L x W x H</label></div>
+                {{-- Height Top to Bottom --}}
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;"> Height Top to Bottom <span class="text-danger">*</span></label>
+                    <div class="col-xxl-9"> <input type="text" class="form-control" name="item_length_width_height[0][height][value]" placeholder="Example: 48" required/></div>
+                </div>
+                {{-- Height Top to Bottom --}}
+                {{-- Item Height Unit --}}
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">Item Height Unit <span class="text-danger">*</span></label>
+                    <div class="col-xxl-9">
+                        <select class="form-control aiz-selectpicker" name="item_length_width_height[0][height][unit]" id="item_length_width_height[0][height][unit]" data-live-search="true" placeholder="Example: New" required>
+                                   <option  value="" default>Select</option>
+                                <option value="angstrom">Angstrom</option>
+                                <option value="centimeters">Centimeters</option>
+                                <option value="decimeters">Decimeters</option>
+                                <option value="feet">Feet</option>
+                                <option value="hundredths_inches">Hundredths-Inches</option>
+                                <option value="inches">Inches</option>
+                                <option value="kilometers">Kilometers</option>
+                                <option value="meters">Meters</option>
+                                <option value="micrometer">Micron</option>
+                                <option value="miles">Miles</option>
+                                <option value="millimeters">Millimeters</option>
+                                <option value="mils">Mils</option>
+                                <option value="nanometer">Nanometer</option>
+                                <option value="picometer">Picometer</option>
+                                <option value="yards">Yards</option>
+                            </select>
+                    </div>
+                </div>{{-- Item Height Unit --}}
+
+                {{-- == --}}
+                {{-- Item Length Longer Edge --}}
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;"> Item Length Longer Edge <span class="text-danger">*</span></label>
+                    <div class="col-xxl-9"> <input type="text" class="form-control" name="item_length_width_height[0][length][value]" placeholder="Example: 48" required/></div>
+                </div>
+                {{-- Item Length Longer Edge --}}
+                {{--  Item Length Unit --}}
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;"> Item Length Unit <span class="text-danger">*</span></label>
+                    <div class="col-xxl-9">
+                        <select class="form-control aiz-selectpicker" name="item_length_width_height[0][length][unit]" id="item_length_width_height[0][length][unit]" data-live-search="true" placeholder="Example: New" required>
+                                   <option  value="" default>Select</option>
+                                <option value="angstrom">Angstrom</option>
+                                <option value="centimeters">Centimeters</option>
+                                <option value="decimeters">Decimeters</option>
+                                <option value="feet">Feet</option>
+                                <option value="hundredths_inches">Hundredths-Inches</option>
+                                <option value="inches">Inches</option>
+                                <option value="kilometers">Kilometers</option>
+                                <option value="meters">Meters</option>
+                                <option value="micrometer">Micron</option>
+                                <option value="miles">Miles</option>
+                                <option value="millimeters">Millimeters</option>
+                                <option value="mils">Mils</option>
+                                <option value="nanometer">Nanometer</option>
+                                <option value="picometer">Picometer</option>
+                                <option value="yards">Yards</option>
+                            </select>
+                    </div>
+                </div>{{--  Item Length Unit --}}
+                {{-- == --}}
+                 {{-- Item Width Shorter Edge --}}
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;"> Item Width Shorter Edge <span class="text-danger">*</span></label>
+                    <div class="col-xxl-9"> <input type="text" class="form-control" name="item_length_width_height[0][width][value]" placeholder="Example: 48" required/></div>
+                </div>
+                {{-- Item Width Shorter Edge --}}
+                {{--  Item Length Unit --}}
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;"> Item Length Unit <span class="text-danger">*</span></label>
+                    <div class="col-xxl-9">
+                        <select class="form-control aiz-selectpicker" name="item_length_width_height[0][width][unit]" id="item_length_width_height[0][width][unit]" data-live-search="true" placeholder="Example: New" required>
+                                   <option  value="" default>Select</option>
+                                <option value="angstrom">Angstrom</option>
+                                <option value="centimeters">Centimeters</option>
+                                <option value="decimeters">Decimeters</option>
+                                <option value="feet">Feet</option>
+                                <option value="hundredths_inches">Hundredths-Inches</option>
+                                <option value="inches">Inches</option>
+                                <option value="kilometers">Kilometers</option>
+                                <option value="meters">Meters</option>
+                                <option value="micrometer">Micron</option>
+                                <option value="miles">Miles</option>
+                                <option value="millimeters">Millimeters</option>
+                                <option value="mils">Mils</option>
+                                <option value="nanometer">Nanometer</option>
+                                <option value="picometer">Picometer</option>
+                                <option value="yards">Yards</option>
+                            </select>
+                    </div>
+                </div>{{--  Item Length Unit --}}
+                {{-- == --}}
+                <hr>
+                {{-- Item Dimensions L x W x H --}}                
+
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="offer" role="tabpanel" aria-labelledby="offer-tab">
+            <div class="bg-white">
+
+                {{-- Quantity --}}
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
+                        Quantity <span class="text-danger">*</span></label>
+                    <div class="col-xxl-9">
+                        <input type="text" class="form-control " name="fulfillment_availability[0][quantity]"
+                            placeholder="152" required="" />
+<input type="hidden" name="fulfillment_availability[0][marketplace_id]" value="{{env('SPAPI_LWA_MARKETPLACE_ID')}}"/>
+                    </div>
+                </div>
+                {{-- Quantity --}}
+
+           
+                {{--  Your Price --}}
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
+                        Your Price <span class="text-danger">*</span></label>
+                    <div class="col-xxl-9">
+                        <div class="row">
+                            <div class="col-3">
+                                <select class="form-control aiz-selectpicker" name="purchasable_offer[0][currency]"
+                                    id="purchasable_offer[0][currency]" data-live-search="true"
+                                    placeholder="Example: New">
+                                    <option value="USD">USD</option>
+                                </select>
+                            </div>
+                            <div class="col-9">
+                                <input type="text" class="form-control "
+                                    name="purchasable_offer[0][our_price][0][schedule][0][value_with_tax]"
+                                    placeholder="Example: 9.00" required="" />
+<input type="hidden" name="purchasable_offer[0][marketplace_id]" value="{{env('SPAPI_LWA_MARKETPLACE_ID')}}"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {{--  Your Price --}}
+
+            
+                {{-- Item Condition --}}
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
+                        Item Condition <span class="text-danger">*</span></label>
+                    <div class="col-xxl-9">
+                        <select class="form-control aiz-selectpicker" name="condition_type[0][value]"
+                            id="condition_type" data-live-search="true" placeholder="Example: New">
+                               <option  value="" default>Select</option>
+                            <option value="collectible_acceptable">Collectible - Acceptable</option>
+                            <option value="collectible_good">Collectible - Good</option>
+                            <option value="collectible_like_new">Collectible - Like New</option>
+                            <option value="collectible_very_good">Collectible - Very Good</option>
+                            <option value="new_new" selected>New</option>
+                            <option value="used_acceptable">Used - Acceptable</option>
+                            <option value="used_good">Used - Good</option>
+                            <option value="used_like_new">Used - Like New</option>
+                            <option value="used_very_good">Used - Very Good</option>
+                        </select>
+                        <input type="hidden" name="condition_type[0][language_tag]" value="en_US"/>
+<input type="hidden" name="condition_type[0][marketplace_id]" value="{{env('SPAPI_LWA_MARKETPLACE_ID')}}"/>
+                    </div>
+                </div>
+                {{-- Item Condition --}}
+
+                {{-- List Price --}}
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
+                        List Price <span class="text-danger">*</span></label>
+                    <div class="col-xxl-9">
+                        <div class="row">
+                            <div class="col-3">
+                                <select class="form-control aiz-selectpicker" name="list_price[0][currency]"
+                                    id="list_price[0][currency]" data-live-search="true"
+                                    placeholder="Example: New">
+                                    <option value="USD">USD</option>
+                                </select>
+                            </div>
+                            <div class="col-9">
+                                <input type="text" class="form-control " name="list_price[0][value]"
+                                    placeholder="Example: 64" required="" />
+                                    <input type="hidden" name="list_price[0][language_tag]" value="en_US"/>
+<input type="hidden" name="list_price[0][marketplace_id]" value="{{env('SPAPI_LWA_MARKETPLACE_ID')}}"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {{-- List Price --}}
+
+             
+
+                <hr>
+
+                {{--  Fulfillment Channel --}}
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
+                        Fulfillment Channel <span class="text-danger">*</span></label>
+                    <div class="col-xxl-9">
+                        <div class="row">
+                            <div class="col-12 radio mar-btm d-flex align-items-center p-2">
+                                <input id="customization_yes" class="customization" type="radio"
+                                    name="fulfillment_availability[0][fulfillment_channel_code]" value="DEFAULT"
+                                    checked>
+                                <label for="customization_yes"
+                                    class="mb-0 ml-2">{{ translate('I will ship this item myself') }}<br><small>(Merchant
+                                        Fulfilled)</small></label>
+                            </div>
+                            <hr class="w-100 my-1">
+                            <div class="col-12 radio mar-btm d-flex align-items-center p-2">
+                                <input id="customization_no" class="customization" type="radio"
+                                    name="fulfillment_availability[0][fulfillment_channel_code]"
+                                    value="76c54681-7010-4dfa-a0ef-a66d9c5f7fd7">
+                                <label for="customization_no"
+                                    class="mb-0 ml-2">{{ translate('Amazon will ship and provide customer service') }}
+                                    <br><small>(Fulfilled by Amazon)</small></label>
+                                    
+                            </div>
+                        </div>
+                    </div>
+                </div>
+               
+
+                {{-- Item Package Dimensions --}}
+                <hr>
+                <div class="row"><label class="col-xxl-3 col-from-label fs-13 font-weight-bold"
+                        style="color:#002f36;">Item Package Dimensions</label></div>
+                {{-- package length --}}
+                <fieldset class="border p-4 mb-3">
+                    <legend style="font-size: 14px;" class="d-inline-block w-auto pr-2">Package Length
+                    </legend>
+                    <div class="form-group row">
+                        <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;"> Item
+                            Package Length <span class="text-danger">*</span></label>
+                        <div class="col-xxl-9"> <input type="text" class="form-control "
+                                name="item_package_dimensions[0][length][value]" placeholder="Example: 10"
+                                required="" />
+                            <input type="hidden" name="item_package_dimensions[0][language_tag]" value="en_US"/>
+<input type="hidden" name="item_package_dimensions[0][marketplace_id]" value="{{env('SPAPI_LWA_MARKETPLACE_ID')}}"/>
+                            </div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
+                            Package
+                            Length Unit<span class="text-danger">*</span></label>
+                        <div class="col-xxl-9">
+                            <select class="form-control aiz-selectpicker"
+                                name="item_package_dimensions[0][length][unit]"
+                                id="item_package_dimensions[0][length][unit]" data-live-search="true"
+                                placeholder="Example: New">
+                                   <option  value="" default>Select</option>
+                                <option value="angstrom">Angstrom</option>
+                                <option value="centimeters">Centimeters</option>
+                                <option value="decimeters">Decimeters</option>
+                                <option value="feet">Feet</option>
+                                <option value="hundredths_inches">Hundredths-Inches</option>
+                                <option value="inches">Inches</option>
+                                <option value="kilometers">Kilometers</option>
+                                <option value="meters">Meters</option>
+                                <option value="micrometer">Micron</option>
+                                <option value="miles">Miles</option>
+                                <option value="millimeters">Millimeters</option>
+                                <option value="mils">Mils</option>
+                                <option value="nanometer">Nanometer</option>
+                                <option value="picometer">Picometer</option>
+                                <option value="yards">Yards</option>
+                            </select>
+                        </div>
+                    </div>
+                </fieldset>
+                {{-- package length --}}
+                {{-- package width --}}
+                <fieldset class="border p-4 mb-3">
+                    <legend style="font-size: 14px;" class="d-inline-block w-auto pr-2">Package Width
+                    </legend>
+                    <div class="form-group row">
+                        <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;"> Item
+                            Package Width <span class="text-danger">*</span></label>
+                        <div class="col-xxl-9"> <input type="text" class="form-control "
+                                name="item_package_dimensions[0][width][value]" placeholder="Example: 10"
+                                required="" /></div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
+                            Package
+                            Width Unit<span class="text-danger">*</span></label>
+                        <div class="col-xxl-9">
+                            <select class="form-control aiz-selectpicker"
+                                name="item_package_dimensions[0][width][unit]"
+                                id="item_package_dimensions[0][width][unit]" data-live-search="true"
+                                placeholder="Example: New">
+                                   <option  value="" default>Select</option>
+                                <option value="angstrom">Angstrom</option>
+                                <option value="centimeters">Centimeters</option>
+                                <option value="decimeters">Decimeters</option>
+                                <option value="feet">Feet</option>
+                                <option value="hundredths_inches">Hundredths-Inches</option>
+                                <option value="inches">Inches</option>
+                                <option value="kilometers">Kilometers</option>
+                                <option value="meters">Meters</option>
+                                <option value="micrometer">Micron</option>
+                                <option value="miles">Miles</option>
+                                <option value="millimeters">Millimeters</option>
+                                <option value="mils">Mils</option>
+                                <option value="nanometer">Nanometer</option>
+                                <option value="picometer">Picometer</option>
+                                <option value="yards">Yards</option>
+                            </select>
+                        </div>
+                    </div>
+                </fieldset>
+                {{-- package width --}}
+                {{-- package height --}}
+                <fieldset class="border p-4 mb-3">
+                    <legend style="font-size: 14px;" class="d-inline-block w-auto pr-2">Package Height
+                    </legend>
+                    <div class="form-group row">
+                        <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;"> Item
+                            Package Height <span class="text-danger">*</span></label>
+                        <div class="col-xxl-9"> <input type="text" class="form-control "
+                                name="item_package_dimensions[0][height][value]" placeholder="Example: 10"
+                                required="" /></div>
+                    </div>
+                    <div class="form-group row">
+                        <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
+                            Package
+                            Height Unit<span class="text-danger">*</span></label>
+                        <div class="col-xxl-9">
+                            <select class="form-control aiz-selectpicker"
+                                name="item_package_dimensions[0][height][unit]"
+                                id="item_package_dimensions[0][height][unit]" data-live-search="true"
+                                placeholder="Example: New">
+                                   <option  value="" default>Select</option>
+                                <option value="angstrom">Angstrom</option>
+                                <option value="centimeters">Centimeters</option>
+                                <option value="decimeters">Decimeters</option>
+                                <option value="feet">Feet</option>
+                                <option value="hundredths_inches">Hundredths-Inches</option>
+                                <option value="inches">Inches</option>
+                                <option value="kilometers">Kilometers</option>
+                                <option value="meters">Meters</option>
+                                <option value="micrometer">Micron</option>
+                                <option value="miles">Miles</option>
+                                <option value="millimeters">Millimeters</option>
+                                <option value="mils">Mils</option>
+                                <option value="nanometer">Nanometer</option>
+                                <option value="picometer">Picometer</option>
+                                <option value="yards">Yards</option>
+                            </select>
+                        </div>
+                    </div>
+                </fieldset>
+                {{-- package height --}}
+                {{-- Item Package Dimensions --}}
+                <hr>
+                {{-- package weight --}}
+                <div class="row"><label class="col-xxl-3 col-from-label fs-13 font-weight-bold"
+                        style="color:#002f36;">Package Weight</label></div>
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
+                        Package weight <span class="text-danger">*</span></label>
+                    <div class="col-xxl-9"> <input type="text" class="form-control "
+                            name="item_package_weight[0][value]" placeholder="Example: 0.65" required="" />
+                            <input type="hidden" name="item_package_weight[0][language_tag]" value="en_US"/>
+<input type="hidden" name="item_package_weight[0][marketplace_id]" value="{{env('SPAPI_LWA_MARKETPLACE_ID')}}"/>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
+                        Package weight Unit<span class="text-danger">*</span></label>
+                    <div class="col-xxl-9">
+                        <select class="form-control aiz-selectpicker" name="item_package_weight[0][unit]"
+                            id="item_package_weight[0][unit]" data-live-search="true" placeholder="Example: New">
+                               <option  value="" default>Select</option>
+                            <option value="grams">Grams</option>
+                            <option value="hundredths_pounds">Hundredths Pounds</option>
+                            <option value="kilograms">Kilograms</option>
+                            <option value="milligrams">Milligrams</option>
+                            <option value="ounces">Ounces</option>
+                            <option value="pounds">Pounds</option>
+                            <option value="tons">Tons</option>
+                        </select>
+                    </div>
+                </div>
+                {{-- package weight --}}
+
+                <hr>
+                {{-- Maximum Height --}}
+                <div class="row"><label class="col-xxl-3 col-from-label fs-13 font-weight-bold"
+                        style="color:#002f36;">Maximum Height</label></div>
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
+                        Maximum Height <span class="text-danger">*</span></label>
+                    <div class="col-xxl-9"> <input type="text" class="form-control "
+                            name="maximum_height[0][value]" placeholder="Example: 0.65" required="" /></div>
+                </div>
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
+                        Maximum Height Unit <span class="text-danger">*</span></label>
+                    <div class="col-xxl-9">
+                        <select class="form-control aiz-selectpicker" name="maximum_height[0][unit]"
+                            id="maximum_height[0][unit]" data-live-search="true" placeholder="Example: New">
+                                                                <option  value="" default>Select</option>
+                                <option value="angstrom">Angstrom</option>
+                                <option value="centimeters">Centimeters</option>
+                                <option value="decimeters">Decimeters</option>
+                                <option value="feet">Feet</option>
+                                <option value="hundredths_inches">Hundredths-Inches</option>
+                                <option value="inches">Inches</option>
+                                <option value="kilometers">Kilometers</option>
+                                <option value="meters">Meters</option>
+                                <option value="micrometer">Micron</option>
+                                <option value="miles">Miles</option>
+                                <option value="millimeters">Millimeters</option>
+                                <option value="mils">Mils</option>
+                                <option value="nanometer">Nanometer</option>
+                                <option value="picometer">Picometer</option>
+                                <option value="yards">Yards</option>
+                        </select>
+                        
+<input type="hidden" name="maximum_height[0][language_tag]" value="en_US"/>
+<input type="hidden" name="maximum_height[0][marketplace_id]" value="{{env('SPAPI_LWA_MARKETPLACE_ID')}}"/>
+                    </div>
+                </div>
+                {{-- Maximum Height --}}
+
+                  <hr>
+                {{--  Number of Boxes --}}
+            
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;"> Number of Boxes <span class="text-danger">*</span></label>
+                    <div class="col-xxl-9"> <input type="number" class="form-control " name="number_of_boxes[0][value]" placeholder="Example: 5" required="" />
+                    <input type="hidden" name="number_of_boxes[0][language_tag]" value="en_US"/>
+<input type="hidden" name="number_of_boxes[0][marketplace_id]" value="{{env('SPAPI_LWA_MARKETPLACE_ID')}}"/>
+                    </div>
+                </div>                
+                {{--  Number of Boxes --}}
+            </div>
+        </div>
+
+        {{-- Safety & Compliance --}}
+        <div class="tab-pane fade" id="safety_compliance" role="tabpanel"
+            aria-labelledby="safety_compliance-tab">
+            <div class="bg-white">
+                {{-- country of origion --}}
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
+                        Country/Region of Origin <span class="text-danger">*</span></label>
+                    <div class="col-xxl-9">
+                        <input type="hidden" name="country_of_origin[0][language_tag]" value="en_US"/>
+<input type="hidden" name="country_of_origin[0][marketplace_id]" value="{{env('SPAPI_LWA_MARKETPLACE_ID')}}"/>
+                        <select class="form-control aiz-selectpicker" name="country_of_origin[0][value]"
+                            id="country_of_origin[0][value]" data-live-search="true" placeholder="Example: China">
+                               <option  value="" default>Select</option>
+                            <option value="AF">Afghanistan</option>
+                            <option value="AX">Aland Islands</option>
+                            <option value="AL">Albania</option>
+                            <option value="DZ">Algeria</option>
+                            <option value="AS">American Samoa</option>
+                            <option value="AD">Andorra</option>
+                            <option value="AO">Angola</option>
+                            <option value="AI">Anguilla</option>
+                            <option value="AQ">Antarctica</option>
+                            <option value="AG">Antigua and Barbuda</option>
+                            <option value="AR">Argentina</option>
+                            <option value="AM">Armenia</option>
+                            <option value="AW">Aruba</option>
+                            <option value="AC">Ascension Island</option>
+                            <option value="AU">Australia</option>
+                            <option value="AT">Austria</option>
+                            <option value="AZ">Azerbaijan</option>
+                            <option value="BH">Bahrain</option>
+                            <option value="BD">Bangladesh</option>
+                            <option value="BB">Barbados</option>
+                            <option value="BY">Belarus</option>
+                            <option value="BE">Belgium</option>
+                            <option value="BZ">Belize</option>
+                            <option value="BJ">Benin</option>
+                            <option value="BM">Bermuda</option>
+                            <option value="BT">Bhutan</option>
+                            <option value="BO">Bolivia</option>
+                            <option value="BQ">Bonaire, Saint Eustatius and Saba</option>
+                            <option value="BA">Bosnia and Herzegovina</option>
+                            <option value="BW">Botswana</option>
+                            <option value="BV">Bouvet Island</option>
+                            <option value="BR">Brazil</option>
+                            <option value="IO">British Indian Ocean Territory</option>
+                            <option value="VG">British Virgin Islands</option>
+                            <option value="BN">Brunei Darussalam</option>
+                            <option value="BG">Bulgaria</option>
+                            <option value="BF">Burkina Faso</option>
+                            <option value="BI">Burundi</option>
+                            <option value="KH">Cambodia</option>
+                            <option value="CM">Cameroon</option>
+                            <option value="CA">Canada</option>
+                            <option value="IC">Canary Islands</option>
+                            <option value="CV">Cape Verde</option>
+                            <option value="KY">Cayman Islands</option>
+                            <option value="CF">Central African Republic</option>
+                            <option value="TD">Chad</option>
+                            <option value="CL">Chile</option>
+                            <option value="CN">China</option>
+                            <option value="CX">Christmas Island</option>
+                            <option value="CC">Cocos (Keeling) Islands</option>
+                            <option value="CO">Colombia</option>
+                            <option value="KM">Comoros</option>
+                            <option value="CG">Congo</option>
+                            <option value="CK">Cook Islands</option>
+                            <option value="CR">Costa Rica</option>
+                            <option value="HR">Croatia</option>
+                            <option value="CU">Cuba</option>
+                            <option value="CW">Curaçao</option>
+                            <option value="CY">Cyprus</option>
+                            <option value="CZ">Czech Republic</option>
+                            <option value="KP">Democratic People's Republic of Korea</option>
+                            <option value="DK">Denmark</option>
+                            <option value="DJ">Djibouti</option>
+                            <option value="DM">Dominica</option>
+                            <option value="DO">Dominican Republic</option>
+                            <option value="TP">East Timor</option>
+                            <option value="EC">Ecuador</option>
+                            <option value="EG">Egypt</option>
+                            <option value="SV">El Salvador</option>
+                            <option value="GQ">Equatorial Guinea</option>
+                            <option value="ER">Eritrea</option>
+                            <option value="EE">Estonia</option>
+                            <option value="ET">Ethiopia</option>
+                            <option value="FK">Falkland Islands (Malvinas)</option>
+                            <option value="FO">Faroe Islands</option>
+                            <option value="FM">Federated States of Micronesia</option>
+                            <option value="FJ">Fiji</option>
+                            <option value="FI">Finland</option>
+                            <option value="FR">France</option>
+                            <option value="GF">French Guiana</option>
+                            <option value="PF">French Polynesia</option>
+                            <option value="TF">French Southern Territories</option>
+                            <option value="GA">Gabon</option>
+                            <option value="GE">Georgia</option>
+                            <option value="DE">Germany</option>
+                            <option value="GH">Ghana</option>
+                            <option value="GI">Gibraltar</option>
+                            <option value="GB">Great Britain</option>
+                            <option value="GR">Greece</option>
+                            <option value="GL">Greenland</option>
+                            <option value="GD">Grenada</option>
+                            <option value="GP">Guadeloupe</option>
+                            <option value="GU">Guam</option>
+                            <option value="GT">Guatemala</option>
+                            <option value="GG">Guernsey</option>
+                            <option value="GN">Guinea</option>
+                            <option value="GW">Guinea-Bissau</option>
+                            <option value="GY">Guyana</option>
+                            <option value="HT">Haiti</option>
+                            <option value="HM">Heard Island and the McDonald Islands</option>
+                            <option value="VA">Holy See</option>
+                            <option value="HN">Honduras</option>
+                            <option value="HK">Hong Kong</option>
+                            <option value="HU">Hungary</option>
+                            <option value="IS">Iceland</option>
+                            <option value="IN">India</option>
+                            <option value="ID">Indonesia</option>
+                            <option value="IR">Iran</option>
+                            <option value="IE">Ireland</option>
+                            <option value="IQ">Islamic Republic of Iraq</option>
+                            <option value="IM">Isle of Man</option>
+                            <option value="IL">Israel</option>
+                            <option value="IT">Italy</option>
+                            <option value="CI">Ivory Coast</option>
+                            <option value="JM">Jamaica</option>
+                            <option value="JP">Japan</option>
+                            <option value="JE">Jersey</option>
+                            <option value="JO">Jordan</option>
+                            <option value="KZ">Kazakhstan</option>
+                            <option value="KE">Kenya</option>
+                            <option value="KI">Kiribati</option>
+                            <option value="KW">Kuwait</option>
+                            <option value="KG">Kyrgyzstan</option>
+                            <option value="LA">Lao People's Democratic Republic</option>
+                            <option value="LV">Latvia</option>
+                            <option value="LB">Lebanon</option>
+                            <option value="LS">Lesotho</option>
+                            <option value="LR">Liberia</option>
+                            <option value="LY">Libya</option>
+                            <option value="LI">Liechtenstein</option>
+                            <option value="LT">Lithuania</option>
+                            <option value="LU">Luxembourg</option>
+                            <option value="MO">Macao</option>
+                            <option value="MK">Macedonia</option>
+                            <option value="MG">Madagascar</option>
+                            <option value="MW">Malawi</option>
+                            <option value="MY">Malaysia</option>
+                            <option value="MV">Maldives</option>
+                            <option value="ML">Mali</option>
+                            <option value="MT">Malta</option>
+                            <option value="MH">Marshall Islands</option>
+                            <option value="MQ">Martinique</option>
+                            <option value="MR">Mauritania</option>
+                            <option value="MU">Mauritius</option>
+                            <option value="YT">Mayotte</option>
+                            <option value="MX">Mexico</option>
+                            <option value="MC">Monaco</option>
+                            <option value="MN">Mongolia</option>
+                            <option value="ME">Montenegro</option>
+                            <option value="MS">Montserrat</option>
+                            <option value="MA">Morocco</option>
+                            <option value="MZ">Mozambique</option>
+                            <option value="MM">Myanmar</option>
+                            <option value="NA">Namibia</option>
+                            <option value="NR">Nauru</option>
+                            <option value="NP">Nepal</option>
+                            <option value="NL">Netherlands</option>
+                            <option value="AN">Netherlands Antilles</option>
+                            <option value="NC">New Caledonia</option>
+                            <option value="NZ">New Zealand</option>
+                            <option value="NI">Nicaragua</option>
+                            <option value="NE">Niger</option>
+                            <option value="NG">Nigeria</option>
+                            <option value="NU">Niue</option>
+                            <option value="NF">Norfolk Island</option>
+                            <option value="MP">Northern Mariana Islands</option>
+                            <option value="NO">Norway</option>
+                            <option value="OM">Oman</option>
+                            <option value="PK">Pakistan</option>
+                            <option value="PW">Palau</option>
+                            <option value="PS">Palestinian Territories</option>
+                            <option value="PA">Panama</option>
+                            <option value="PG">Papua New Guinea</option>
+                            <option value="PY">Paraguay</option>
+                            <option value="PE">Peru</option>
+                            <option value="PH">Philippines</option>
+                            <option value="PN">Pitcairn</option>
+                            <option value="PL">Poland</option>
+                            <option value="PT">Portugal</option>
+                            <option value="PR">Puerto Rico</option>
+                            <option value="QA">Qatar</option>
+                            <option value="KR">Republic of Korea</option>
+                            <option value="MD">Republic of Moldova</option>
+                            <option value="RE">Reunion</option>
+                            <option value="RO">Romania</option>
+                            <option value="RU">Russian Federation</option>
+                            <option value="RW">Rwanda</option>
+                            <option value="BL">Saint Barthelemy</option>
+                            <option value="SH">Saint Helena, Ascension and Tristan da Cunha</option>
+                            <option value="KN">Saint Kitts and Nevis</option>
+                            <option value="LC">Saint Lucia</option>
+                            <option value="MF">Saint Martin</option>
+                            <option value="PM">Saint Pierre and Miquelon</option>
+                            <option value="VC">Saint Vincent and the Grenadines</option>
+                            <option value="WS">Samoa</option>
+                            <option value="SM">San Marino</option>
+                            <option value="ST">Sao Tome and Principe</option>
+                            <option value="SA">Saudi Arabia</option>
+                            <option value="SN">Senegal</option>
+                            <option value="RS">Serbia</option>
+                            <option value="CS">Serbia and Montenegro</option>
+                            <option value="SC">Seychelles</option>
+                            <option value="SL">Sierra Leone</option>
+                            <option value="SG">Singapore</option>
+                            <option value="SX">Sint Maarten</option>
+                            <option value="SK">Slovakia</option>
+                            <option value="SI">Slovenia</option>
+                            <option value="SB">Solomon Islands</option>
+                            <option value="SO">Somalia</option>
+                            <option value="ZA">South Africa</option>
+                            <option value="GS">South Georgia and the South Sandwich Islands</option>
+                            <option value="SS">South Sudan</option>
+                            <option value="ES">Spain</option>
+                            <option value="LK">Sri Lanka</option>
+                            <option value="SD">Sudan</option>
+                            <option value="SR">Suriname</option>
+                            <option value="SJ">Svalbard and Jan Mayen</option>
+                            <option value="SZ">Swaziland</option>
+                            <option value="SE">Sweden</option>
+                            <option value="CH">Switzerland</option>
+                            <option value="SY">Syria</option>
+                            <option value="TW">Taiwan</option>
+                            <option value="TJ">Tajikistan</option>
+                            <option value="TH">Thailand</option>
+                            <option value="BS">The Bahamas</option>
+                            <option value="CD">The Democratic Republic of the Congo</option>
+                            <option value="GM">The Gambia</option>
+                            <option value="TL">Timor-Leste</option>
+                            <option value="TG">Togo</option>
+                            <option value="TK">Tokelau</option>
+                            <option value="TO">Tonga</option>
+                            <option value="TT">Trinidad and Tobago</option>
+                            <option value="TA">Tristan da Cunha</option>
+                            <option value="TN">Tunisia</option>
+                            <option value="TR">Turkey</option>
+                            <option value="TM">Turkmenistan</option>
+                            <option value="TC">Turks and Caicos Islands</option>
+                            <option value="TV">Tuvalu</option>
+                            <option value="VI">U.S. Virgin Islands</option>
+                            <option value="UG">Uganda</option>
+                            <option value="UA">Ukraine</option>
+                            <option value="AE">United Arab Emirates</option>
+                            <option value="UK">United Kingdom</option>
+                            <option value="TZ">United Republic of Tanzania</option>
+                            <option value="US" selected>United States</option>
+                            <option value="UM">United States Minor Outlying Islands</option>
+                            <option value="unknown">Unknown</option>
+                            <option value="UY">Uruguay</option>
+                            <option value="UZ">Uzbekistan</option>
+                            <option value="VU">Vanuatu</option>
+                            <option value="VE">Venezuela</option>
+                            <option value="VN">Vietnam</option>
+                            <option value="WF">Wallis and Futuna</option>
+                            <option value="WD">WD</option>
+                            <option value="EH">Western Sahara</option>
+                            <option value="WZ">WZ</option>
+                            <option value="XB">XB</option>
+                            <option value="XC">XC</option>
+                            <option value="XE">XE</option>
+                            <option value="XK">XK</option>
+                            <option value="XM">XM</option>
+                            <option value="XN">XN</option>
+                            <option value="XY">XY</option>
+                            <option value="YE">Yemen</option>
+                            <option value="YU">Yugoslavia</option>
+                            <option value="ZR">Zaire</option>
+                            <option value="ZM">Zambia</option>
+                            <option value="ZW">Zimbabwe</option>
+                        </select>
+                    </div>
+                </div>
+                {{-- country of origion --}}
+
+
+                {{-- Warranty Description --}}
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
+                        Warranty Description <span class="text-danger">*</span></label>
+                    <div class="col-xxl-9"> <input type="text" class="form-control "
+                            name="warranty_description[0][value]" placeholder="Example: 2 Year Manufacturer"
+                            required="" />
+                            <input type="hidden" name="warranty_description[0][language_tag]" value="en_US"/>
+<input type="hidden" name="warranty_description[0][marketplace_id]" value="{{env('SPAPI_LWA_MARKETPLACE_ID')}}"/>
+                        </div>
+                </div>
+                {{-- Warranty Description --}}
+
+                {{--  Are batteries required? --}}
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
+                        Are batteries required? <span class="text-danger">*</span></label>
+                    <div class="col-xxl-9">
+                        <div class="row">
+                            <div class="col-12 radio mar-btm d-flex align-items-center">
+                                <input id="customization_yes" class="customization" type="radio"
+                                    name="batteries_required[0][value]" value="true" required>
+                                <label for="customization_yes" class="mb-0 ml-2">{{ translate('Yes') }}</label>
+                            </div>
+                            <div class="col-12 radio mar-btm d-flex align-items-center">
+                                <input id="customization_no" class="customization" type="radio"
+                                    name="batteries_required[0][value]" value="false" checked required>
+                                <label for="customization_no" class="mb-0 ml-2">{{ translate('No') }}</label>
+                            </div>
+                        </div>
+                        <input type="hidden" name="batteries_required[0][language_tag]" value="en_US"/>
+<input type="hidden" name="batteries_required[0][marketplace_id]" value="{{env('SPAPI_LWA_MARKETPLACE_ID')}}"/>
+                    </div>
+                </div>
+                {{--  Are batteries required? --}}
+
+                {{-- Dangerous Goods Regulations --}}
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold pr-0" style="color:#002f36;">
+                        Dangerous Goods Regulations <span class="text-danger">*</span></label>
+                    <div class="col-xxl-9">
+                        <select class="form-control aiz-selectpicker"
+                            name="supplier_declared_dg_hz_regulation[0][value]"
+                            id="supplier_declared_dg_hz_regulation[0][value]" data-live-search="true"
+                            placeholder="Example: GHS, Storage, Transportation">
+                               <option  value="" default>Select</option>
+                            <option value="ghs">GHS</option>
+                            <option value="not_applicable" selected>Not Applicable</option>
+                            <option value="other">Other</option>
+                            <option value="storage">Storage</option>
+                            <option value="transportation">Transportation</option>
+                            <option value="unknown">Unknown</option>
+                            <option value="waste">Waste</option>
+                        </select>
+                        
+<input type="hidden" name="supplier_declared_dg_hz_regulation[0][language_tag]" value="en_US"/>
+<input type="hidden" name="supplier_declared_dg_hz_regulation[0][marketplace_id]" value="{{env('SPAPI_LWA_MARKETPLACE_ID')}}"/>
+                    </div>
+                </div>
+                {{-- Dangerous Goods Regulations --}}
+                <hr>
+
+                
+              
+            </div>
+        </div>
+     
+
+        
+        {{-- ===emd --}}
+        {{-- Safety & Compliance --}}
+
+
+
+    </div>
+    <hr>
+    <div class="row pt-3">
+        <div class="col-xxl-3">&nbsp;</div>
+        <div class="col-xxl-9">
+            <button type="submit" name="button" value="submit"
+                class="mx-0 btn btn-success w-230px btn-md rounded-2 fs-14 fw-700 shadow-success action-btn"
+                style="background:#138296;border:none;border-radius:0 !important;box-shadow:none !important;">Save</button>
+        </div>
+    </div>
+</form>

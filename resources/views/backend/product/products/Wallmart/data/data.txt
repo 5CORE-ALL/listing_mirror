@@ -1,0 +1,16 @@
+<input type="hidden" name="MPItem[0][Visible][PA Systems][productSecondaryImageURL][]" class="selected-files" value="https://m.media-amazon.com/images/I/81dUxnbku2L._AC_SX679_.jpg">
+<input type="hidden" name="MPItem[0][Visible][PA Systems][productSecondaryImageURL][]" class="selected-files" value="https://m.media-amazon.com/images/I/71-sMKVTRRL._AC_SX679_.jpg">
+<input type="hidden" name="MPItem[0][Visible][PA Systems][productSecondaryImageURL][]" class="selected-files" value="https://m.media-amazon.com/images/I/81qyLL0guoL._AC_SX679_.jpg">
+<input type="hidden" name="MPItem[0][Visible][PA Systems][productSecondaryImageURL][]" class="selected-files" value="https://m.media-amazon.com/images/I/71i3HCCL4JL._AC_SX679_.jpg">
+<input type="hidden" name="MPItem[0][Visible][PA Systems][productSecondaryImageURL][]" class="selected-files" value="https://m.media-amazon.com/images/I/810WGEaskiL._AC_SX679_.jpg">
+<input type="hidden" name="MPItem[0][Visible][PA Systems][productSecondaryImageURL][]" class="selected-files" value="https://m.media-amazon.com/images/I/81yRLAT46eL._AC_SL1500_.jpg">
+<input type="hidden" name="MPItem[0][Visible][PA Systems][productSecondaryImageURL][]" class="selected-files" value="https://m.media-amazon.com/images/I/816X0QkAaJL._AC_SL1500_.jpg">
+<input type="hidden" name="MPItem[0][Visible][PA Systems][productSecondaryImageURL][]" class="selected-files" value="https://m.media-amazon.com/images/I/71IeOQZVknL._AC_SL1500_.jpg">
+
+
+
+【Powerful Voice Amplifier】This compact and high-powered 200-watt P.A. sound system features a double 6.5-inch full-range subwoofer speaker, producing loud, clear audio with decent bass.
+【Back Panel E.Q. Control】Equipped with a back control panel for adjusting the bass, treble, echo levels, and mic volume, this heavy-duty active P.A. speaker offers full customization.
+【Rechargeable Professional Mic】Includes a premium rechargeable V.H.F. lapel microphone with a collar pin, providing focused audio without noise and a range of approx. 100 ft (depending on the environment).
+【Extra 2 Mic and 1 Speaker Input】Allows you to add one extra passive speaker and 2 wired microphones, making it perfect for both small and large gatherings.
+【Versatile Application】Ideal for public speaking, classrooms, and community events, ensuring clear communication in large or noisy settings.

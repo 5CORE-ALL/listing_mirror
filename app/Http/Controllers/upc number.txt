@@ -1,0 +1,14 @@
+upc number
+sku
+title 
+description
+
+product images
+bullet points
+product identifier
+
+
+
+offer
+
+condition 
