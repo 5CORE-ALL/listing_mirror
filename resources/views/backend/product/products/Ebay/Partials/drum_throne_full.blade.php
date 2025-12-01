@@ -81,7 +81,7 @@
                         <div class="row">
                             <div class="col-md-3">
                                 <div class="input-group d-block" data-toggle="aizuploader" data-type="image"
-                                    data-multiple="false">
+                                    data-multiple="true">
                                     <div class="input-group-prepend">
                                         <div
                                             class="input-group-text bg-soft-secondary font-weight-medium p-0 file-preview1">

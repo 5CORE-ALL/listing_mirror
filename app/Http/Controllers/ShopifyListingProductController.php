@@ -337,7 +337,7 @@ public function listOnShopify()
     $sku = $sessionData['sku'] ?? null;
 
     $response = $this->processSubmit($masterPayLoad, $sku);
-
+    // dd($response);
     // Decode JSON response
     $responseData = json_decode($response->getContent(), true);
 

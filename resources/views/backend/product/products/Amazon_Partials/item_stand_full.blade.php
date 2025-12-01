@@ -1,18 +1,24 @@
-<form id="amazonFormSubmit" action="{{ route('products.amazon.submitDraftDirect') }}" method="post"
-    enctype="multipart/form-data">
+<form id="amazonFormSubmit">
     @csrf
     <div class="tab-content">
         <div class="tab-pane fade active show" id="general" role="tabpanel" aria-labelledby="general-tab">
             <div class="bg-white">
-
-                {{-- 1 --}}
+                <div class="col-12 position-relative p-0">
+{{-- 1 --}}
                 <div class="form-group row">
                     <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
                         Item Name <span class="text-danger">*</span></label>
                     <div class="col-xxl-9">
-                        <input type="text" class="form-control " name="item_name[0][value]"
-                            placeholder="Example: Sony QuietComfort Noise Cancelling Wireless Headphones"
-                            onchange="findItemName($(this).val())" required="" value="{{ $itemName ?? '' }}" />
+                       <input
+  type="text"
+  class="form-control"
+  name="item_name[0][value]"
+  placeholder="Example: Sony QuietComfort Noise Cancelling Wireless Headphones"
+  onchange="findItemName(this.value)"
+  required
+  value="{{ $itemName ?? '' }}"
+/>
+
                         <input type="hidden" name="item_name[0][language_tag]" value="en_US" />
                         <input type="hidden" name="item_name[0][marketplace_id]"
                             value="{{ env('SPAPI_LWA_MARKETPLACE_ID') }}" />
@@ -25,9 +31,7 @@
                     <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
                         Product Type <span class="text-danger">*</span></label>
                     <div class="col-xxl-9">
-                        <input type="text" class="form-control " name="searchbykeyword" id="searchbykeyword"
-                            placeholder="Select Product Type: Search for Category"
-                            onchange="findAmazonkeywords($(this).val())" style="display: none;" />
+
                         <select class="form-control aiz-selectpicker" name="productType" id="productType"
                             data-live-search="true" required>
                             <option value="">{{ translate('Select Product Type') }}</option>
@@ -35,9 +39,18 @@
                                 <option value="{{ $productType }}" selected>{{ strtoupper($productTypeText) }}</option>
                             @endif
                         </select>
+                        <input type="text" class="form-control " name="searchbykeyword" id="searchbykeyword" placeholder="Type Keyword (Use only when no product type is available)" onchange="findAmazonkeywords($(this).val())" style="display: none;" />
                     </div>
                 </div>
                 {{-- product Type --}}
+                {{-- loader --}}
+                <div id="loaderContainer" class="col-12 align-content-center" style="display:none;">
+                    <div class="col text-center">
+                        <div class="loader mx-auto"></div>
+                    </div>
+                </div>
+                {{-- loader --}}
+                </div>
 
 
                 {{-- item_type_keyword --}}
@@ -187,8 +200,7 @@
                 </div>
                 <div class="row offset-3">
                     <button id="addmorebulletpoint" class="bg-transparent border-0">Add More</button>
-                    <button id="removelastbulletpoint" class="bg-transparent border-0">Remove
-                        Last</button>
+                    <button id="removelastbulletpoint" class="bg-transparent border-0">Remove Last</button>
                 </div>
                 {{-- Bullet Point --}}
 
@@ -198,7 +210,7 @@
                         Images <span class="text-danger">*</span></label>
                     <div class="col-xxl-9">
                         <div class="row">
-                            <div class="col-md-3">
+                            <div class="col-md-2 p-0">
                                 <div class="input-group d-block" data-toggle="aizuploader" data-type="image"
                                     data-multiple="false">
                                     <div class="input-group-prepend">
@@ -210,16 +222,16 @@
                                         </div>
                                     </div>
                                     <div class="form-control file-amount d-block w-100 text-center font-weight-bold">
-                                        {{ translate('MAIN') }}</div>
+                                        {{ translate('MAIN IMAGE') }}</div>
                                     <input type="hidden" name="main_product_image_locator[0][media_location]"
                                         value="" class="selected-files">
 
                                 </div>
                                 <div class="file-preview box sm"></div>
                             </div>
-                            <div class="col-md-3">
-                                <div class="input-group  d-block" data-toggle="aizuploader" data-type="image"
-                                    data-multiple="false">
+                            <div class="col-md">
+                                <div class="input-group  d-block col-md-3" data-toggle="aizuploader" data-type="image"
+                                    data-multiple="true">
                                     <div class="input-group-prepend">
                                         <div class="input-group-text bg-soft-secondary font-weight-medium p-0">
                                             <img src="{{ static_asset('assets/img/upload_placeholder.jpg') }}"
@@ -228,139 +240,13 @@
                                         </div>
                                     </div>
                                     <div class="form-control file-amount d-block w-100 text-center font-weight-bold">
-                                        {{ translate('1') }}</div>
-                                    <input type="hidden" name="other_product_image_locator_1[0][media_location]"
+                                        {{ translate('1-8') }}</div>
+                                    <input type="hidden" name="other_product_image_locator[]"
                                         value="" class="selected-files">
                                 </div>
-                                <div class="file-preview box sm"></div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="input-group" data-toggle="aizuploader" data-type="image"
-                                    data-multiple="false">
-                                    <div class="input-group-prepend">
-                                        <div class="input-group-text bg-soft-secondary font-weight-medium p-0">
-                                            <img src="{{ static_asset('assets/img/upload_placeholder.jpg') }}"
-                                                class="img-fluid">
-                                            {{-- {{ translate('Browse') }} --}}
-                                        </div>
-                                    </div>
-                                    <div class="form-control file-amount d-block w-100 text-center font-weight-bold">
-                                        {{ translate('2') }}</div>
-                                    <input type="hidden" name="other_product_image_locator_2[0][media_location]"
-                                        value="" class="selected-files">
-                                </div>
-                                <div class="file-preview box sm"></div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="input-group" data-toggle="aizuploader" data-type="image"
-                                    data-multiple="false">
-                                    <div class="input-group-prepend">
-                                        <div class="input-group-text bg-soft-secondary font-weight-medium p-0">
-                                            <img src="{{ static_asset('assets/img/upload_placeholder.jpg') }}"
-                                                class="img-fluid">
-                                            {{-- {{ translate('Browse') }} --}}
-                                        </div>
-                                    </div>
-                                    <div class="form-control file-amount d-block w-100 text-center font-weight-bold">
-                                        {{ translate('3') }}</div>
-                                    <input type="hidden" name="other_product_image_locator_3[0][media_location]"
-                                        value="" class="selected-files">
-                                </div>
-                                <div class="file-preview box sm"></div>
+                                <div class="file-preview box sm col-12"></div>
                             </div>
                         </div>
-                        <div class="row mt-2">
-
-                            <div class="col-md-3">
-                                <div class="input-group" data-toggle="aizuploader" data-type="image"
-                                    data-multiple="false">
-                                    <div class="input-group-prepend">
-                                        <div class="input-group-text bg-soft-secondary font-weight-medium p-0">
-                                            <img src="{{ static_asset('assets/img/upload_placeholder.jpg') }}"
-                                                class="img-fluid">
-                                            {{-- {{ translate('Browse') }} --}}
-                                        </div>
-                                    </div>
-                                    <div class="form-control file-amount d-block w-100 text-center font-weight-bold">
-                                        {{ translate('4') }}</div>
-                                    <input type="hidden" name="other_product_image_locator_4[0][media_location]"
-                                        value="" class="selected-files">
-                                </div>
-                                <div class="file-preview box sm"></div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="input-group" data-toggle="aizuploader" data-type="image"
-                                    data-multiple="false">
-                                    <div class="input-group-prepend">
-                                        <div class="input-group-text bg-soft-secondary font-weight-medium p-0">
-                                            <img src="{{ static_asset('assets/img/upload_placeholder.jpg') }}"
-                                                class="img-fluid">
-                                            {{-- {{ translate('Browse') }} --}}
-                                        </div>
-                                    </div>
-                                    <div class="form-control file-amount d-block w-100 text-center font-weight-bold">
-                                        {{ translate('5') }}</div>
-                                    <input type="hidden" name="other_product_image_locator_5[0][media_location]"
-                                        value="" class="selected-files">
-                                </div>
-                                <div class="file-preview box sm"></div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="input-group" data-toggle="aizuploader" data-type="image"
-                                    data-multiple="false">
-                                    <div class="input-group-text bg-soft-secondary font-weight-medium p-0">
-                                        <div class="input-group-prepend">
-                                            <img src="{{ static_asset('assets/img/upload_placeholder.jpg') }}"
-                                                class="img-fluid">
-                                            {{-- {{ translate('Browse') }} --}}
-                                        </div>
-                                    </div>
-                                    <div class="form-control file-amount d-block w-100 text-center font-weight-bold">
-                                        {{ translate('6') }}</div>
-                                    <input type="hidden" name="other_product_image_locator_6[0][media_location]"
-                                        value="" class="selected-files">
-                                </div>
-                                <div class="file-preview box sm"></div>
-                            </div>
-                            <div class="col-md-3">
-                                <div class="input-group" data-toggle="aizuploader" data-type="image"
-                                    data-multiple="false">
-                                    <div class="input-group-prepend">
-                                        <div class="input-group-text bg-soft-secondary font-weight-medium p-0">
-                                            <img src="{{ static_asset('assets/img/upload_placeholder.jpg') }}"
-                                                class="img-fluid">
-                                            {{-- {{ translate('Browse') }} --}}
-                                        </div>
-                                    </div>
-                                    <div class="form-control file-amount d-block w-100 text-center font-weight-bold">
-                                        {{ translate('7') }}</div>
-                                    <input type="hidden" name="other_product_image_locator_7[0][media_location]"
-                                        value="" class="selected-files">
-                                </div>
-                                <div class="file-preview box sm"></div>
-                            </div>
-                        </div>
-                        <div class="row mt-2">
-
-                            <div class="col-md-3">
-                                <div class="input-group" data-toggle="aizuploader" data-type="image"
-                                    data-multiple="false">
-                                    <div class="input-group-prepend">
-                                        <div class="input-group-text bg-soft-secondary font-weight-medium p-0">
-                                            <img src="{{ static_asset('assets/img/upload_placeholder.jpg') }}"
-                                                class="img-fluid">
-                                            {{-- {{ translate('Browse') }} --}}
-                                        </div>
-                                    </div>
-                                    <div class="form-control file-amount d-block w-100 text-center font-weight-bold">
-                                        {{ translate('8') }}</div>
-                                    <input type="hidden" name="other_product_image_locator_8[0][media_location]"
-                                        value="" class="selected-files">
-                                </div>
-                                <div class="file-preview box sm"></div>
-                            </div>
-                        </div>
-
                     </div>
                 </div>
                 {{-- Images --}}
@@ -408,7 +294,8 @@
                 {{-- manufacturer --}}
 
                 {{-- generic keyword --}}
-                <div class="form-group row">
+                <div id="gk_container">
+                    <div class="form-group row">
                     <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
                         Generic Keyword </label>
                     <div class="col-xxl-9">
@@ -419,91 +306,114 @@
                             value="{{ env('SPAPI_LWA_MARKETPLACE_ID') }}" />
                     </div>
                 </div>
+                </div>
+
+                 <div class="row offset-3">
+                    <button id="addmoregk" class="bg-transparent border-0">Add More</button>
+                    <button id="removelastgk" class="bg-transparent border-0">Remove Last</button>
+                </div>
                 {{-- generic keyword --}}
 
 
                   {{-- Special Features --}}
-                <div class="form-group row">
+                  <div id="special_features_container">
+                    <div class="form-group row">
                     <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">Special Features</label>
                     <div class="col-xxl-9">
-                        <select class="form-control " name="special_feature[0][value]" placeholder="Example: Drawer" >
-                            <option default>Select</option>
-                            <option value="Drawer">Drawer</option>
-                            <option value="Grow Light">Grow Light</option>
-                            <option value="Wheels">Wheels</option>
-                        </select>
+                        <input list="special_featuresi" type="text" class="form-control " name="special_feature[0][value]" placeholder="Example: Drawer"/>
                         <input type="hidden" name="special_feature[0][language_tag]" value="en_US" />
                         <input type="hidden" name="special_feature[0][marketplace_id]"
                             value="{{ env('SPAPI_LWA_MARKETPLACE_ID') }}" />
                     </div>
                 </div>
+
+                  </div>
+                <div class="row offset-3">
+                    <button id="addmorespecial_features" class="bg-transparent border-0">Add More</button>
+                    <button id="removelastspecial_features" class="bg-transparent border-0">Remove Last</button>
+                </div>
+                    <datalist id="special_featuresi">
+                        <option value="Drawer"></option>
+                    <option value="Grow Light"></option>
+                    <option value="Wheels"></option>
+                    </datalist>
+
                 {{-- Special Features --}}
 
                  {{-- Material --}}
-                <div class="form-group row">
+
+                <div id="materials_container">
+<div class="form-group row">
                     <label class="col-xxl-3 col-from-label fs-13 font-weight-bold"
                         style="color:#002f36;">Material</label>
                     <div class="col-xxl-9">
-                        <select class="form-control aiz-selectpicker" placeholder="Example: Plastic" name="material[0][value]" id="material[0][value]" data-live-search="true">
-                            <option value="" default>Select</option>
-                            <option value="Acacia Wood">Acacia Wood</option>
-                            <option value="Acrylic">Acrylic</option>
-                            <option value="Acrylonitrile Butadiene Styrene (ABS)">Acrylonitrile Butadiene Styrene (ABS)</option>
-                            <option value="Alloy Steel">Alloy Steel</option>
-                            <option value="Aluminum">Aluminum</option>
-                            <option value="Ash Wood">Ash Wood</option>
-                            <option value="Bamboo">Bamboo</option>
-                            <option value="Beech Wood">Beech Wood</option>
-                            <option value="Bone China">Bone China</option>
-                            <option value="Brass">Brass</option>
-                            <option value="Carbon Steel">Carbon Steel</option>
-                            <option value="Cardboard">Cardboard</option>
-                            <option value="Cast Iron">Cast Iron</option>
-                            <option value="Ceramic">Ceramic</option>
-                            <option value="Copper">Copper</option>
-                            <option value="Earthenware">Earthenware</option>
-                            <option value="Engineered Wood">Engineered Wood</option>
-                            <option value="Eucalyptus Wood">Eucalyptus Wood</option>
-                            <option value="Faux Marble">Faux Marble</option>
-                            <option value="Fir Wood">Fir Wood</option>
-                            <option value="Glass">Glass</option>
-                            <option value="Iron">Iron</option>
-                            <option value="Mahogany Wood">Mahogany Wood</option>
-                            <option value="Mango Wood">Mango Wood</option>
-                            <option value="Maple Wood">Maple Wood</option>
-                            <option value="Marble">Marble</option>
-                            <option value="Melamine">Melamine</option>
-                            <option value="Metal">Metal</option>
-                            <option value="Oak Wood">Oak Wood</option>
-                            <option value="Paulownia Wood">Paulownia Wood</option>
-                            <option value="Pewter">Pewter</option>
-                            <option value="Pine Wood">Pine Wood</option>
-                            <option value="Plastic">Plastic</option>
-                            <option value="Polycarbonate (PC)">Polycarbonate (PC)</option>
-                            <option value="Polypropylene (PP)">Polypropylene (PP)</option>
-                            <option value="Polystyrene (PS)">Polystyrene (PS)</option>
-                            <option value="Polyvinyl Chloride (PVC)">Polyvinyl Chloride (PVC)</option>
-                            <option value="Porcelain">Porcelain</option>
-                            <option value="Rattan">Rattan</option>
-                            <option value="Resin">Resin</option>
-                            <option value="Rosewood">Rosewood</option>
-                            <option value="Rubberwood">Rubberwood</option>
-                            <option value="Sheesham Wood">Sheesham Wood</option>
-                            <option value="Stainless Steel">Stainless Steel</option>
-                            <option value="Stone">Stone</option>
-                            <option value="Stoneware">Stoneware</option>
-                            <option value="Teak Wood">Teak Wood</option>
-                            <option value="Tempered Glass">Tempered Glass</option>
-                            <option value="Walnut Wood">Walnut Wood</option>
-                            <option value="Wood">Wood</option>
-                            <option value="Wrought Iron">Wrought Iron</option>
-                            <option value="Zinc">Zinc</option>
-                        </select>
+                        <input list="materialsi" type="text" class="form-control " name="material[0][value]" id="material[0][value]" placeholder="Example: Drawer"/>
                         <input type="hidden" name="material[0][language_tag]" value="en_US" />
-                        <input type="hidden" name="material[0][marketplace_id]"
-                            value="{{ env('SPAPI_LWA_MARKETPLACE_ID') }}" />
+                        <input type="hidden" name="material[0][marketplace_id]" value="{{ env('SPAPI_LWA_MARKETPLACE_ID') }}" />
                     </div>
                 </div>
+                </div>
+
+                <div class="row offset-3">
+                    <button id="addmorematerials" class="bg-transparent border-0">Add More</button>
+                    <button id="removelastmaterials" class="bg-transparent border-0">Remove Last</button>
+                </div>
+
+                 <datalist id="materialsi">
+<option value="Acacia Wood">Acacia Wood</option>
+<option value="Acrylic">Acrylic</option>
+<option value="Acrylonitrile Butadiene Styrene (ABS)">Acrylonitrile Butadiene Styrene (ABS)</option>
+<option value="Alloy Steel">Alloy Steel</option>
+<option value="Aluminum">Aluminum</option>
+<option value="Ash Wood">Ash Wood</option>
+<option value="Bamboo">Bamboo</option>
+<option value="Beech Wood">Beech Wood</option>
+<option value="Bone China">Bone China</option>
+<option value="Brass">Brass</option>
+<option value="Carbon Steel">Carbon Steel</option>
+<option value="Cardboard">Cardboard</option>
+<option value="Cast Iron">Cast Iron</option>
+<option value="Ceramic">Ceramic</option>
+<option value="Copper">Copper</option>
+<option value="Earthenware">Earthenware</option>
+<option value="Engineered Wood">Engineered Wood</option>
+<option value="Eucalyptus Wood">Eucalyptus Wood</option>
+<option value="Faux Marble">Faux Marble</option>
+<option value="Fir Wood">Fir Wood</option>
+<option value="Glass">Glass</option>
+<option value="Iron">Iron</option>
+<option value="Mahogany Wood">Mahogany Wood</option>
+<option value="Mango Wood">Mango Wood</option>
+<option value="Maple Wood">Maple Wood</option>
+<option value="Marble">Marble</option>
+<option value="Melamine">Melamine</option>
+<option value="Metal">Metal</option>
+<option value="Oak Wood">Oak Wood</option>
+<option value="Paulownia Wood">Paulownia Wood</option>
+<option value="Pewter">Pewter</option>
+<option value="Pine Wood">Pine Wood</option>
+<option value="Plastic">Plastic</option>
+<option value="Polycarbonate (PC)">Polycarbonate (PC)</option>
+<option value="Polypropylene (PP)">Polypropylene (PP)</option>
+<option value="Polystyrene (PS)">Polystyrene (PS)</option>
+<option value="Polyvinyl Chloride (PVC)">Polyvinyl Chloride (PVC)</option>
+<option value="Porcelain">Porcelain</option>
+<option value="Rattan">Rattan</option>
+<option value="Resin">Resin</option>
+<option value="Rosewood">Rosewood</option>
+<option value="Rubberwood">Rubberwood</option>
+<option value="Sheesham Wood">Sheesham Wood</option>
+<option value="Stainless Steel">Stainless Steel</option>
+<option value="Stone">Stone</option>
+<option value="Stoneware">Stoneware</option>
+<option value="Teak Wood">Teak Wood</option>
+<option value="Tempered Glass">Tempered Glass</option>
+<option value="Walnut Wood">Walnut Wood</option>
+<option value="Wood">Wood</option>
+<option value="Wrought Iron">Wrought Iron</option>
+<option value="Zinc">Zinc</option>
+</datalist>
+
                 {{-- Material --}}
 
 
@@ -534,7 +444,8 @@
                 <div class="form-group row">
                     <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">Item Shape</label>
                     <div class="col-xxl-9">
-                        <select class="form-control aiz-selectpicker" placeholder="Example: Plastic" name="item_shape[0][value]" id="item_shape[0][value]" data-live-search="true">
+                        <input list="item_shapei" type="text" class="form-control " name="item_shape[0][value]" placeholder="Example: RIV001" />
+                        <datalist id="item_shapei" >
                             <option value="" default>Select</option>
                             <option value="A-Shape">A-Shape</option>
                             <option value="Diamond">Diamond</option>
@@ -552,865 +463,90 @@
                             <option value="Triangular">Triangular</option>
                             <option value="X-Shape">X-Shape</option>
                             <option value="Z-Shape">Z-Shape</option>
-                        </select>
+                        </datalist>
                         <input type="hidden" name="item_shape[0][language_tag]" value="en_US" />
                         <input type="hidden" name="item_shape[0][marketplace_id]" value="{{ env('SPAPI_LWA_MARKETPLACE_ID') }}" />
                     </div>
                 </div>
                 {{-- Item Shape --}}
 
-                
 
-
-                {{--  Model Number --}}
-                <div class="form-group row">
-                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;"> Model Number</label>
+ {{-- Required Assembly --}}
+                 <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">Required Assembly <span class="text-danger">*</span></label>
                     <div class="col-xxl-9">
-                        <input type="text" class="form-control " name="model_number[0][value]"
-                            placeholder="Example: RXZER23" />
-                        <input type="hidden" name="model_number[0][language_tag]" value="en_US" />
-                        <input type="hidden" name="model_number[0][marketplace_id]"
-                            value="{{ env('SPAPI_LWA_MARKETPLACE_ID') }}" />
-                    </div>
-                </div>
-                {{--  Model Number --}}
-
-             
-
-
-                {{-- style --}}
-                <div class="form-group row">
-                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
-                        Style <span class="text-danger">*</span></label>
-                    <div class="col-xxl-9">
-                        <input type="text" class="form-control " name="style[0][value]"
-                            placeholder="Example: Art Deco, Contemporary, Modern" required="" />
-                             <input type="hidden" name="style[0][language_tag]" value="en_US" />
-                        <input type="hidden" name="style[0][marketplace_id]" value="{{ env('SPAPI_LWA_MARKETPLACE_ID') }}" />
-                    </div>
-                </div>
-                {{-- style --}}
-
-               
-                {{-- number of items --}}
-                <div class="form-group row">
-                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
-                        Number of Items </label>
-                    <div class="col-xxl-9">
-                        <input type="number" class="form-control " name="number_of_items[0][value]"
-                            placeholder="Example: 5" />
-                        <input type="hidden" name="number_of_items[0][marketplace_id]" value="{{ env('SPAPI_LWA_MARKETPLACE_ID') }}" />
-                    </div>
-                </div>
-                {{-- number of items --}}
-
-                {{-- Color Map --}}
-                <div class="form-group row">
-                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
-                        Color Map</label>
-                    <div class="col-xxl-9">
-                        <input type="text" class="form-control " name="color[0][standardized_values][0]"
-                            placeholder="Red" />
-                    </div>
-                </div>
-                {{-- Color Map --}}
-
-               
-
-                {{-- Size  --}}
-                {{-- <div class="form-group row">
-                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
-                        Size </label>
-                    <div class="col-xxl-9">
-                        <input type="text" class="form-control " name="size[0][value]"
-                            placeholder="Example: Extra Large" />
-                        <input type="hidden" name="size[0][language_tag]" value="en_US" />
-                        <input type="hidden" name="size[0][marketplace_id]"
-                            value="{{ env('SPAPI_LWA_MARKETPLACE_ID') }}" />
-                    </div>
-                </div> --}}
-                {{-- Size  --}}
-
-
-
-                {{-- TEMPORARY FIELDS TO SINGLE PRODUCT --}}
-
-                
-                <hr>
-
-                {{-- Mount thread size (inches) --}}
-
-                <div class="row"><label class="col-xxl-3 col-from-label fs-13 font-weight-bold"
-                        style="color:#002f36;">Mount thread size (inches)</label></div>
-                <div class="form-group row">
-                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">Mount thread size (inches)</label>
-                    <div class="col-xxl-9"> <input type="text" class="form-control "
-                            name="mount_thread_size[0][value]" placeholder="Example: 3" >
-                        <input type="hidden" name="mount_thread_size[0][marketplace_id]"
-                            value="{{ env('SPAPI_LWA_MARKETPLACE_ID') }}" />
-                    </div>
-                </div>
-                <div class="form-group row">
-                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;"> Mount Thread Size Unit</label>
-                    <div class="col-xxl-9">                         
-                         <select class="form-control aiz-selectpicker" placeholder="Example: Enamel" name="mount_thread_size[0][unit]" id="mount_thread_size[0][unit]" data-live-search="true">
-                            <option value="" default>Select</option>
-                       <option value="thirty_seconds_inches">32nds</option>
-<option value="amperes_per_watts">A/W</option>
-<option value="accelerated_reader">Accelerated Reader</option>
-<option value="adult_mx">Adult MEX</option>
-<option value="adult_uk">Adult UK</option>
-<option value="adult_us">Adult US</option>
-<option value="afghan_afghani">Afghan afghani</option>
-<option value="albanian_lek">Albanian lek</option>
-<option value="algerian_dinar">Algerian dinar</option>
-<option value="amp_hours">Amp Hours</option>
-<option value="amps">Amps</option>
-<option value="ampules">ampule(s)</option>
-<option value="angolan_kwanza">Angolan kwanza</option>
-<option value="angstrom">Angstrom</option>
-<option value="arc_sec">arc sec</option>
-<option value="arc_minute">arcmin</option>
-<option value="argentine_peso">Argentine peso</option>
-<option value="armenian_dram">Armenian dram</option>
-<option value="aruban_florin">Aruban florin</option>
-<option value="assistant">Assistant</option>
-<option value="athens_reading_level">Athens Reading Level</option>
-<option value="atmosphere">Atm</option>
-<option value="attofarad">Attofarad</option>
-<option value="australian_dollars">Australian Dollars</option>
-<option value="austrian_schillings">Austrian Schillings</option>
-<option value="azerbaijani_manat">Azerbaijani manat</option>
-<option value="baby_boys_us">Baby Boys US</option>
-<option value="baby_girls_us">Baby Girls US</option>
-<option value="bahamian_dollar">Bahamian dollar</option>
-<option value="bahraini_dinar">Bahraini dinar</option>
-<option value="bangladeshi_taka">Bangladeshi taka</option>
-<option value="bante">Bante</option>
-<option value="food_bars">bar(s)</option>
-<option value="barbados_dollar">Barbados dollar</option>
-<option value="barcol">Barcol</option>
-<option value="bars">Bars</option>
-<option value="belarusian_ruble">Belarusian ruble</option>
-<option value="belgian_francs">Belgian Francs</option>
-<option value="belize_dollar">Belize dollar</option>
-<option value="bermudian_dollar">Bermudian dollar</option>
-<option value="bhutanese_ngultrum">Bhutanese ngultrum</option>
-<option value="big_boys_us">Big Boys US</option>
-<option value="big_child_us">Big Child US</option>
-<option value="big_girls_us">Big Girls US</option>
-<option value="bits">Bits</option>
-<option value="bits_per_second">Bits Per Second</option>
-<option value="boliviano">Boliviano</option>
-<option value="botswana_pula">Botswana pula</option>
-<option value="boys_us">Boys US</option>
-<option value="brazilian_real">Brazilian Real</option>
-<option value="brinnell">Brinell</option>
-<option value="brinell">Brinell</option>
-<option value="btus">British Thermal Units</option>
-<option value="brunei_dollar">Brunei dollar</option>
-<option value="btu_per_hour_per_foot_per_fahrenheit">BTU per Hour per Foot per Degree Fahrenheit</option>
-<option value="bulgarian_lev">Bulgarian lev</option>
-<option value="burundian_franc">Burundian franc</option>
-<option value="bytes">Bytes</option>
-<option value="bytes_per_second">Bytes Per Second</option>
-<option value="canadian_dollars">CAD</option>
-<option value="calls">Calls</option>
-<option value="calories">Calories</option>
-<option value="cambodian_riel">Cambodian riel</option>
-<option value="candela">Candela</option>
-<option value="candela_per_square_meter">Candela per Square Meter</option>
-<option value="cape_verde_escudo">Cape Verde escudo</option>
-<option value="capsules">capsule(s)</option>
-<option value="carats">carats</option>
-<option value="cayman_islands_dollar">Cayman Islands dollar</option>
-<option value="center_beam_candle_power">cbcp</option>
-<option value="cubic_centimeters_per_minute">cc/min</option>
-<option value="cubic_centimeters_per_second">cc/sec</option>
-<option value="centifarad">Centifarad</option>
-<option value="centiliters">Centiliters</option>
-<option value="centiliters_per_second">Centiliters per Second</option>
-<option value="centimeter_kilograms">Centimeter Kilograms</option>
-<option value="centimeters">Centimeters</option>
-<option value="centimeters_mercury">Centimeters of Mercury</option>
-<option value="centimeters_water">Centimeters of Water</option>
-<option value="centimeters_per_second">Centimeters per Second</option>
-<option value="centimeters_per_second_squared">Centimeters per Second Squared</option>
-<option value="centimeters_squared">Centimeters Squared</option>
-<option value="central_african_cfa_franc">Central African CFA franc</option>
-<option value="cfp_franc">CFP franc</option>
-<option value="cubic_feet_per_hour">CFPH</option>
-<option value="chapters">Chapters</option>
-<option value="characters_per_inch">Characters Per Second</option>
-<option value="child_au">Child AU</option>
-<option value="child_mx">Child MEX</option>
-<option value="child_uk">Child UK</option>
-<option value="chilean_peso">Chilean peso</option>
-<option value="chinese_yuan">Chinese Yuan</option>
-<option value="cubic_inches_per_minute">CIPM</option>
-<option value="cubic_meters_per_hour">CMPH</option>
-<option value="co">Co.</option>
-<option value="colombian_peso">Colombian peso</option>
-<option value="comoro_franc">Comoro franc</option>
-<option value="congolese_franc">Congolese franc</option>
-<option value="consulting">Consulting</option>
-<option value="convertible_mark">convertible mark</option>
-<option value="costa_rican_colon">Costa Rican colon</option>
-<option value="candle_power">cp</option>
-<option value="centipoise">cp</option>
-<option value="croatian_kuna">Croatian kuna</option>
-<option value="centistokes">cs</option>
-<option value="cttw">CTTW</option>
-<option value="cuban_convertible_peso">Cuban convertible peso</option>
-<option value="cuban_peso">Cuban peso</option>
-<option value="cubic_centimeters">Cubic Centimeters</option>
-<option value="cubic_feet">Cubic Feet</option>
-<option value="cubic_feet_per_minute">Cubic Feet Per Minute</option>
-<option value="cubic_feet_per_minute_per_watt">Cubic Feet Per Minute Per Watt</option>
-<option value="cubic_feet_per_second">Cubic Feet Per Second</option>
-<option value="cubic_inches">Cubic Inches</option>
-<option value="cubic_meters">Cubic Meters</option>
-<option value="cubic_meters_per_minute">Cubic Meters per Minute</option>
-<option value="cubic_meters_per_second">Cubic Meters per Second</option>
-<option value="cubic_yards">Cubic Yards</option>
-<option value="cups">Cups</option>
-<option value="cycles">cycles</option>
-<option value="cycles_per_gallon">Cycles per Gallon</option>
-<option value="cycles_per_liter">Cycles Per Liter</option>
-<option value="czech_koruna">Czech koruna</option>
-<option value="daltons">Daltons</option>
-<option value="danish_krone">Danish Krone</option>
-<option value="days">days</option>
-<option value="decibels">dB</option>
-<option value="decibel_volt_per_pascal">dBV/Pascal</option>
-<option value="decibel_volt_per_micro_bar">dBV/uBar</option>
-<option value="decafarad">Decafarad</option>
-<option value="decifarad">Decifarad</option>
-<option value="deciliters">Deciliters</option>
-<option value="decimeters">decimeters</option>
-<option value="degrees_per_second">deg/sec</option>
-<option value="degrees">Degrees</option>
-<option value="degrees_balling">Degrees Balling</option>
-<option value="degrees_baume">Degrees Baume</option>
-<option value="degrees_brix">Degrees Brix</option>
-<option value="degrees_celsius">Degrees Celsius</option>
-<option value="degrees_fahrenheit">Degrees Fahrenheit</option>
-<option value="degrees_ochsle">Degrees Oechsle</option>
-<option value="degrees_per_second_squared">Degrees per Second Squared</option>
-<option value="german_mark">DEM</option>
-<option value="deputy">Deputy</option>
-<option value="din">DIN</option>
-<option value="diopters">Diopters</option>
-<option value="djiboutian_franc">Djiboutian franc</option>
-<option value="dominican_peso">Dominican peso</option>
-<option value="dots">Dots</option>
-<option value="dots_per_inch">Dots Per Inch</option>
-<option value="drams">Drams</option>
-<option value="drp_score">DRP Score</option>
-<option value="dwt">DWT</option>
-<option value="dyne_centimeters">Dyne-cm</option>
-<option value="east_caribbean_dollar">East Caribbean dollar</option>
-<option value="egyptian_pound">Egyptian pound</option>
-<option value="emails">Emails</option>
-<option value="eritrean_nakfa">Eritrean nakfa</option>
-<option value="ethiopian_birr">Ethiopian birr</option>
-<option value="euro">EUR</option>
-<option value="exafarad">Exafarad</option>
-<option value="f_stop">f</option>
-<option value="falkland_islands_pound">Falkland Islands pound</option>
-<option value="farad">Farad</option>
-<option value="feet">Feet</option>
-<option value="feet_per_second">Feet Per Second</option>
-<option value="feet_per_second_squared">Feet per Second Squared</option>
-<option value="femtofarad">Femtofarad</option>
-<option value="femtoseconds">Femtoseconds</option>
-<option value="fiji_dollar">Fiji dollar</option>
-<option value="finnish_markka">Finnish Markka</option>
-<option value="fluid_ounces">Fluid Ounces</option>
-<option value="foot_pounds">Foot Pounds</option>
-<option value="feet_per_minute">FPM</option>
-<option value="frames_per_second">fps</option>
-<option value="fr_school_grade">FR School Grade</option>
-<option value="french_francs">FRF</option>
-<option value="foot_ounces">ft-oz</option>
-<option value="gravity">g</option>
-<option value="gallons_per_day">G/day</option>
-<option value="grams_per_liter">g/L</option>
-<option value="gallons">Gallons</option>
-<option value="gallons_per_flush">Gallons per Flush</option>
-<option value="gallons_per_hour">Gallons per Hour</option>
-<option value="gallons_per_minute">Gallons per Minute</option>
-<option value="gambian_dalasi">Gambian dalasi</option>
-<option value="gauge">Gauge</option>
-<option value="GB">GB</option>
-<option value="uk_pounds">GBP</option>
-<option value="georgian_lari">Georgian lari</option>
-<option value="ghanaian_cedi">Ghanaian cedi</option>
-<option value="GHz">GHz</option>
-<option value="gibraltar_pound">Gibraltar pound</option>
-<option value="giga_samples_per_second">Giga Samples per Second</option>
-<option value="gigabits_per_second">Gigabits Per Second</option>
-<option value="gigabytes_per_hour">Gigabytes Per Hour</option>
-<option value="gigabytes_per_second">Gigabytes Per Second</option>
-<option value="gigafarad">Gigafarad</option>
-<option value="gigaohms">Gigaohms</option>
-<option value="gigapascals">gigapascals</option>
-<option value="girls_us">Girls US</option>
-<option value="us_school_grade">grades</option>
-<option value="gram_meters">Gram Meters</option>
-<option value="grams">Grams</option>
-<option value="grams_per_100_kilometers">Grams per 100 kilometers</option>
-<option value="grams_per_cubic_centimeter">Grams per Cubic Centimeter</option>
-<option value="grams_per_kilometer">Grams per Kilometer</option>
-<option value="grams_per_milliliter">Grams per Milliliter</option>
-<option value="grams_per_minute">Grams Per Minute</option>
-<option value="grams_per_square_meter">Grams per Square Meter</option>
-<option value="greek_drachma">Greek Drachma</option>
-<option value="guatemalan_quetzal">Guatemalan quetzal</option>
-<option value="guinean_franc">Guinean franc</option>
-<option value="guyanese_dollar">Guyanese dollar</option>
-<option value="henry">H</option>
-<option value="haitian_gourde">Haitian gourde</option>
-<option value="hectofarad">Hectofarad</option>
-<option value="honduran_lempira">Honduran lempira</option>
-<option value="hong_kong_dollar">Hong Kong dollar</option>
-<option value="hour">Hour</option>
-<option value="hours">Hours</option>
-<option value="hours_per_gallon">Hours per Gallon</option>
-<option value="hours_per_liter">Hours per Liter</option>
-<option value="horsepower">hp</option>
-<option value="hectopascal">hPa</option>
-<option value="hsl">HSL</option>
-<option value="hsv">HSV</option>
-<option value="hundredths_pounds">Hundredths Pounds</option>
-<option value="hundredths_inches">hundredths-inches</option>
-<option value="hungarian_forint">Hungarian forint</option>
-<option value="hertz">Hz</option>
-<option value="icelandic_krona">Icelandic króna</option>
-<option value="images_per_minute">Images per Minute</option>
-<option value="imperial_gallons">Imperial Gallons</option>
-<option value="inches_mercury">in Hg</option>
-<option value="inches_per_inches_degrees_fahrenheit">in/in Degrees Fahrenheit</option>
-<option value="inch_ounces">Inch Ounces</option>
-<option value="inch_pounds">Inch Pounds</option>
-<option value="inches">Inches</option>
-<option value="inches_water">Inches of Water</option>
-<option value="inches_per_second">Inches per Second</option>
-<option value="inches_per_second_squared">Inches per Second Squared</option>
-<option value="inches_squared">Inches Squared</option>
-<option value="indonesian_rupiah">Indonesian Rupiah</option>
-<option value="infant_uk">Infant UK</option>
-<option value="infant_us">Infant US</option>
-<option value="indian_rupee">INR</option>
-<option value="iranian_rial">Iranian rial</option>
-<option value="iraqi_dinar">Iraqi dinar</option>
-<option value="irla_score">IRLA Score</option>
-<option value="iso">ISO</option>
-<option value="israeli_new_shekel">Israeli new shekel</option>
-<option value="italian_lira">Italian Lira</option>
-<option value="jamaican_dollar">Jamaican dollar</option>
-<option value="jordanian_dinar">Jordanian dinar</option>
-<option value="joules">Joules</option>
-<option value="japanese_yen">JPY</option>
-<option value="juniors_us">Juniors US</option>
-<option value="kazakhstani_tenge">Kazakhstani tenge</option>
-<option value="KB">KB</option>
-<option value="Kbaud">KBaud</option>
-<option value="kilobits_per_second">Kbps</option>
-<option value="kilobytes_per_second">Kbps</option>
-<option value="kelvin">Kelvin</option>
-<option value="kenyan_shilling">Kenyan shilling</option>
-<option value="kilohenry">kH</option>
-<option value="KHz">KHz</option>
-<option value="kilo_samples_per_second">Kilo Samples per Second</option>
-<option value="kiloamps">Kiloamps</option>
-<option value="kilocalories">Kilocalories</option>
-<option value="kilodaltons">Kilodaltons</option>
-<option value="kilofarad">Kilofarad</option>
-<option value="kilogram_centimeters">Kilogram Centimeters</option>
-<option value="kilogram_force_meter">Kilogram Force Meter</option>
-<option value="kilogram_meters">Kilogram Meters</option>
-<option value="kilograms">Kilograms</option>
-<option value="kilograms_per_cubic_meter">Kilograms per Cubic Meter</option>
-<option value="kilograms_per_liter">Kilograms per Liter</option>
-<option value="kilograms_per_millimeter">Kilograms per Millimeter</option>
-<option value="kilograms_per_square_centimeter">Kilograms Per Square Centimeter</option>
-<option value="kilojoules">Kilojoules</option>
-<option value="kilometer">Kilometer</option>
-<option value="kilometers">Kilometers</option>
-<option value="kilometers_per_hour">Kilometers per Hour</option>
-<option value="kilonewton_meters">Kilonewton Meters</option>
-<option value="kilonewtons">Kilonewtons</option>
-<option value="kiloohms">Kiloohms</option>
-<option value="kilopixel">Kilopixel</option>
-<option value="kilovolts">Kilovolts</option>
-<option value="kilowatt_hours">Kilowatt Hours</option>
-<option value="kilowatt_hours_per_100_cycles">Kilowatt Hours per 100 cycles</option>
-<option value="kilowatt_hours_per_1000_hours">Kilowatt Hours per 1000 hours</option>
-<option value="kilowatt_hours_per_year">Kilowatt Hours Per Year</option>
-<option value="kilowatts">Kilowatts</option>
-<option value="knoop">Knoop</option>
-<option value="kilopascal">kPa</option>
-<option value="kips_per_square_inch">KSI</option>
-<option value="kuwaiti_dinar">Kuwaiti dinar</option>
-<option value="kyrgyzstani_som">Kyrgyzstani som</option>
-<option value="liters_per_day">L/day</option>
-<option value="liters_per_second">L/sec</option>
-<option value="liters_per_year">L/year</option>
-<option value="lao_kip">Lao kip</option>
-<option value="latvian_lats">Latvian lats</option>
-<option value="layers">Layers</option>
-<option value="lebanese_pound">Lebanese pound</option>
-<option value="lesotho_loti">Lesotho loti</option>
-<option value="levels">Levels</option>
-<option value="lexile">Lexile</option>
-<option value="lexile_code">Lexile Code</option>
-<option value="lexile_number">Lexile Number</option>
-<option value="liberian_dollar">Liberian dollar</option>
-<option value="libyan_dinar">Libyan dinar</option>
-<option value="lines">Lines</option>
-<option value="lines_per_inch">Lines Per Inch</option>
-<option value="links_per_foot">Links Per Foot</option>
-<option value="links_per_inch">Links Per Inch</option>
-<option value="liters">Liters</option>
-<option value="liters_per_100_kilometers">Liters per 100 Kilometers</option>
-<option value="liters_per_flush">Liters Per Flush</option>
-<option value="lithuanian_litas">Lithuanian litas</option>
-<option value="little_boys_us">Little Boys US</option>
-<option value="little_child_us">Little Child US</option>
-<option value="little_girls_us">Little Girls US</option>
-<option value="lumen">lm</option>
-<option value="load">load</option>
-<option value="liters_per_hour">LPH</option>
-<option value="liters_per_minute">LPM</option>
-<option value="lux">Lux</option>
-<option value="luxembourg_franc">Luxembourg Franc</option>
-<option value="meters_per_meters_kelvin">m/m Kelvin</option>
-<option value="macanese_pataca">Macanese pataca</option>
-<option value="macedonian_denar">Macedonian denar</option>
-<option value="malagasy_ariary">Malagasy ariary</option>
-<option value="malawian_kwacha">Malawian kwacha</option>
-<option value="malaysian_ringgit">Malaysian ringgit</option>
-<option value="maldivian_rufiyaa">Maldivian rufiyaa</option>
-<option value="mauritanian_ouguiya">Mauritanian ouguiya</option>
-<option value="mauritian_rupee">Mauritian rupee</option>
-<option value="MB">MB</option>
-<option value="megabits">Mbit</option>
-<option value="mega_samples_per_second">Mega Samples per Second</option>
-<option value="megabits_per_second">Megabits Per Second</option>
-<option value="megabytes_per_hour">Megabytes Per Hour</option>
-<option value="megabytes_per_second">Megabytes Per Second</option>
-<option value="megafarad">Megafarad</option>
-<option value="megaohms">Megaohms</option>
-<option value="megapascals">megapascals</option>
-<option value="mens_au">Mens AU</option>
-<option value="mens_uk">Mens UK</option>
-<option value="mens_us">Mens US</option>
-<option value="mesh_count_per_square_inch">Mesh Count Per Square Inch</option>
-<option value="messages">Messages</option>
-<option value="meter">Meter</option>
-<option value="meters">Meters</option>
-<option value="meters_per_second">Meters per Second</option>
-<option value="meters_per_second_squared">Meters per Second Squared</option>
-<option value="metric_tons_per_hectare">Metric Tons per Hectare</option>
-<option value="mexican_peso">Mexican Peso</option>
-<option value="millihenry">mH</option>
-<option value="MHz">MHz</option>
-<option value="microamps">Microamps</option>
-<option value="microcandela">microCandela</option>
-<option value="microfarad">Microfarad</option>
-<option value="micrograms">Micrograms</option>
-<option value="microhenry">microH</option>
-<option value="microhertz">Microhertz</option>
-<option value="microliters">Microliters</option>
-<option value="microliters_per_minute">Microliters per Minute</option>
-<option value="microliters_per_second">Microliters per Second</option>
-<option value="micrometer">Micrometer</option>
-<option value="micron">Micron</option>
-<option value="micronewton_meters">Micronewton Meters</option>
-<option value="microohms">Microohms</option>
-<option value="microradian">microrad</option>
-<option value="microseconds">Microseconds</option>
-<option value="microvolts">Microvolts</option>
-<option value="microwatts">Microwatts</option>
-<option value="mile">Mile</option>
-<option value="miles">Miles</option>
-<option value="miles_per_hour">Miles per Hour</option>
-<option value="milliamp_hours">Milliamp Hours</option>
-<option value="milliampere_hour">Milliampere Hour (mAh)</option>
-<option value="milliampere_second">Milliampere Second (mAs)</option>
-<option value="milliamps">milliamps</option>
-<option value="millibars">Millibars</option>
-<option value="millicandela">milliCandela</option>
-<option value="millifarad">Millifarad</option>
-<option value="milligrams">Milligrams</option>
-<option value="millihertz">Millihertz</option>
-<option value="milliliters">Milliliters</option>
-<option value="milliliters_per_second">Milliliters per Second</option>
-<option value="millimeters">Millimeters</option>
-<option value="millimeters_water">Millimeters of Water</option>
-<option value="millimeters_per_second">Millimeters per Second</option>
-<option value="millimeters_water_per_square_centimeter">Millimeters Water Per Square Centimeter</option>
-<option value="millinewton_meters">Millinewton Meters</option>
-<option value="milliohms">Milliohms</option>
-<option value="milliradian">millirad</option>
-<option value="milliseconds">Milliseconds</option>
-<option value="millivolts">Millivolts</option>
-<option value="milliwatts">Milliwatts</option>
-<option value="milliwatts_per_centimeters_squared">Milliwatts per Centimeters Squared</option>
-<option value="mils">Mils</option>
-<option value="minute">Minute</option>
-<option value="minutes">minutes</option>
-<option value="minutes_per_liter">Minutes per Liter</option>
-<option value="milliliters_per_minute">ml/min</option>
-<option value="millimeters_mercury">mm Hg</option>
-<option value="mohs">Mohs</option>
-<option value="moldovan_leu">Moldovan leu</option>
-<option value="mongolian_togrog">Mongolian tögrög</option>
-<option value="months">months</option>
-<option value="moroccan_dirham">Moroccan dirham</option>
-<option value="mozambican_metical">Mozambican metical</option>
-<option value="megapixels">MP</option>
-<option value="mean_spherical_candle_power">mscp</option>
-<option value="mt_s">MT/s</option>
-<option value="millivolts_per_gravity">mV/g</option>
-<option value="millivolts_per_pascals">mV/Pa</option>
-<option value="millivolts_per_pounds_per_square_inch">mV/psi</option>
-<option value="myanma_kyat">Myanmar kyat</option>
-<option value="namibian_dollar">Namibian dollar</option>
-<option value="nanoamps">Nanoamps</option>
-<option value="nanofarad">Nanofarad</option>
-<option value="nanoliters">Nanoliters</option>
-<option value="nanoliters_per_minute">Nanoliters per Minute</option>
-<option value="nanoliters_per_second">Nanoliters per Second</option>
-<option value="nanometer">Nanometer</option>
-<option value="nanoohms">Nanoohms</option>
-<option value="nanoseconds">Nanoseconds</option>
-<option value="nanovolts">Nanovolts</option>
-<option value="nanowatts">Nanowatts</option>
-<option value="nepalese_rupee">Nepalese rupee</option>
-<option value="netherlands_antillean_guilder">Netherlands Antillean guilder</option>
-<option value="new_taiwan_dollar">New Taiwan dollar</option>
-<option value="new_zealand_dollar">New Zealand dollar</option>
-<option value="newton_centimeters">Newton Centimeters</option>
-<option value="newton_meters">Newton Meters</option>
-<option value="newton_millimeters">Newton Millimeters</option>
-<option value="newtons">Newtons</option>
-<option value="newtons_per_square_millimeter">Newtons Per Square Millimeter (N/mm2)</option>
-<option value="nanohenry">nH</option>
-<option value="nicaraguan_cordoba">Nicaraguan córdoba</option>
-<option value="nigerian_naira">Nigerian naira</option>
-<option value="north_korean_won">North Korean won</option>
-<option value="norwegian_krone">Norwegian krone</option>
-<option value="ohm">Ohm</option>
-<option value="ohms_per_centimeter">Ohms Per Centimeter</option>
-<option value="ohms_per_inch">Ohms Per Inch</option>
-<option value="ohms_per_meter">Ohms Per Meter</option>
-<option value="omani_rial">Omani rial</option>
-<option value="openings_per_square_cm">openings_per_square_cm</option>
-<option value="openings_per_square_inch">openings_per_square_inch</option>
-<option value="operations">operations</option>
-<option value="ounces">ounces</option>
-<option value="ounces_per_cubic_inch">Ounces Per Cubic Inch</option>
-<option value="ounces_per_square_inch">Ounces Per Square Inch</option>
-<option value="poise">P</option>
-<option value="pascal_seconds">P/s</option>
-<option value="pascal">Pa</option>
-<option value="pages">Pages</option>
-<option value="pages_per_month">Pages per month</option>
-<option value="pages_per_second">Pages per second</option>
-<option value="pages_per_sheet">Pages Per Sheet</option>
-<option value="pakistani_rupee">Pakistani rupee</option>
-<option value="panamanian_balboa">Panamanian balboa</option>
-<option value="papua_new_guinean_kina">Papua New Guinean kina</option>
-<option value="paraguayan_guarani">Paraguayan guaraní</option>
-<option value="percent_by_volume">Percent by Volume</option>
-<option value="percent_by_weight">Percent by Weight</option>
-<option value="percent_daily_value_fda">Percent Daily Value</option>
-<option value="percentage">Percentage</option>
-<option value="peruvian_nuevo_sol">Peruvian nuevo sol</option>
-<option value="petafarad">Petafarad</option>
-<option value="ph">pH</option>
-<option value="philippine_peso">Philippine peso</option>
-<option value="photos">Photos</option>
-<option value="picoamps">Picoamps</option>
-<option value="picofarad">Picofarad</option>
-<option value="picoliters">Picoliters</option>
-<option value="picoliters_per_minute">Picoliters per Minute</option>
-<option value="picoliters_per_second">Picoliters per Second</option>
-<option value="picometer">Picometer</option>
-<option value="picoohms">Picoohms</option>
-<option value="picoseconds">Picoseconds</option>
-<option value="picowatts">Picowatts</option>
-<option value="pictures">Pictures</option>
-<option value="pills">pill(s)</option>
-<option value="pints">Pints</option>
-<option value="pitch">Pitch</option>
-<option value="pixels">Pixels</option>
-<option value="pixels_per_inch">Pixels Per Inch</option>
-<option value="place_settings">Place Settings</option>
-<option value="pods">Pods</option>
-<option value="polish_zloty">Polish Zloty</option>
-<option value="portions">Portion(s)</option>
-<option value="portuguese_escudos">Portuguese Escudos</option>
-<option value="pound_per_square_foot">Pound per Square Foot</option>
-<option value="pounds">Pounds</option>
-<option value="pounds_per_cubic_foot">Pounds per Cubic Foot</option>
-<option value="pounds_per_cubic_inch">Pounds per Cubic Inch</option>
-<option value="pounds_per_cubic_yard">Pounds per Cubic Yard</option>
-<option value="pounds_per_inch">Pounds Per Inch</option>
-<option value="pounds_per_square_yard">Pounds Per Square Yard</option>
-<option value="parts_per_billion">ppb</option>
-<option value="parts_per_hundred">pph</option>
-<option value="parts_per_million">ppm</option>
-<option value="pages_per_minute">ppm</option>
-<option value="parts_per_quadrillion">ppq</option>
-<option value="parts_per_thousand">ppt</option>
-<option value="parts_per_trillion">ppt</option>
-<option value="primary">Primary</option>
-<option value="pounds_per_square_inch">PSI</option>
-<option value="pulses">pulses</option>
-<option value="qatari_riyal">Qatari riyal</option>
-<option value="quarters">quarters</option>
-<option value="quarts">Quarts</option>
-<option value="r_value">R-value</option>
-<option value="r_value_metric">R-value (Metric)</option>
-<option value="radians_per_second">rad/sec</option>
-<option value="radians">Radians</option>
-<option value="radians_per_second_squared">Radians per Second Squared</option>
-<option value="revolutions_per_month">rev/month</option>
-<option value="revolutions_per_second_squared">Revolutions per Second Squared</option>
-<option value="revolutions">revs</option>
-<option value="rockwell_15N">rockwell 15N</option>
-<option value="rockwell_15T">rockwell 15T</option>
-<option value="rockwell_30N">rockwell 30N</option>
-<option value="rockwell_30T">rockwell 30T</option>
-<option value="rockwell_45N">rockwell 45N</option>
-<option value="rockwell_45T">rockwell 45T</option>
-<option value="rockwell_a">Rockwell A</option>
-<option value="rockwell_b">Rockwell B</option>
-<option value="rockwell_c">Rockwell C</option>
-<option value="rockwell_d">Rockwell D</option>
-<option value="rockwell_E">rockwell E</option>
-<option value="rockwell_f">rockwell F</option>
-<option value="rockwell_g">Rockwell G</option>
-<option value="rockwell_h">Rockwell H</option>
-<option value="rockwell_k">Rockwell K</option>
-<option value="rockwell_l">Rockwell L</option>
-<option value="rockwell_M">rockwell M</option>
-<option value="rockwell_p">Rockwell P</option>
-<option value="rockwell_R">rockwell R</option>
-<option value="rockwell_s">Rockwell S</option>
-<option value="rockwell_v">Rockwell V</option>
-<option value="romanian_leu">Romanian Leu</option>
-<option value="rotations">rotations</option>
-<option value="rows">Rows</option>
-<option value="revolutions_per_hour">rph</option>
-<option value="rpm">RPM</option>
-<option value="revolutions_per_second">rps</option>
-<option value="revolutions_per_week">rpw</option>
-<option value="russian_rouble">Russian rouble</option>
-<option value="russian_ruble">Russian Ruble</option>
-<option value="rwandan_franc">Rwandan franc</option>
-<option value="stokes">S</option>
-<option value="saint_helena_pound">Saint Helena pound</option>
-<option value="samoan_tala">Samoan tala</option>
-<option value="samples_per_second">Samples per Second</option>
-<option value="saudi_riyal">Saudi Riyal</option>
-<option value="scoops">scoop(s)</option>
-<option value="seconds">seconds</option>
-<option value="serbian_dinar">Serbian dinar</option>
-<option value="seychelles_rupee">Seychelles rupee</option>
-<option value="shore_a">Shore A</option>
-<option value="shore_b">Shore B</option>
-<option value="shore_c">Shore C</option>
-<option value="shore_d">Shore D</option>
-<option value="shore_do">Shore DO</option>
-<option value="shore_e">Shore E</option>
-<option value="shore_m">Shore M</option>
-<option value="shore_o">Shore O</option>
-<option value="shore_oo">Shore OO</option>
-<option value="shore_ooo">Shore OOO</option>
-<option value="shore_ooo_s">Shore OOO-S</option>
-<option value="shore_r">Shore R</option>
-<option value="sierra_leonean_leone">Sierra Leonean leone</option>
-<option value="singapore_dollar">Singapore dollar</option>
-<option value="solomon_islands_dollar">Solomon Islands dollar</option>
-<option value="somali_shilling">Somali shilling</option>
-<option value="sones">Sones</option>
-<option value="south_african_rand">South African rand</option>
-<option value="south_korean_won">South Korean Won</option>
-<option value="south_sudanese_pound">South Sudanese pound</option>
-<option value="spanish_pesetas">Spanish Pesetas</option>
-<option value="sun_protection_factor">SPF</option>
-<option value="square_centimeters">Square Centimeters</option>
-<option value="square_feet">Square Feet</option>
-<option value="square_inches">Square Inches</option>
-<option value="square_meters">Square Meters</option>
-<option value="sri_lankan_rupee">Sri Lankan rupee</option>
-<option value="stops">Stops</option>
-<option value="sudanese_pound">Sudanese pound</option>
-<option value="surinamese_dollar">Surinamese dollar</option>
-<option value="swazi_lilangeni">Swazi lilangeni</option>
-<option value="swedish_krona">Swedish Krona</option>
-<option value="swiss_francs">Swiss Francs</option>
-<option value="syrian_pound">Syrian pound</option>
-<option value="sao_tome_and_principe_dobra">São Tomé and Príncipe dobra</option>
-<option value="tablespoons">tablespoon(s)</option>
-<option value="tajikistani_somoni">Tajikistani somoni</option>
-<option value="tanzanian_shilling">Tanzanian shilling</option>
-<option value="TB">TB</option>
-<option value="terabytes_per_second">TB/sec</option>
-<option value="teaspoons">teaspoon(s)</option>
-<option value="teen_boys_us">Teen Boys US</option>
-<option value="teen_girls_us">Teen Girls US</option>
-<option value="teen_us">Teen US</option>
-<option value="teeth">Teeth</option>
-<option value="teeth_per_inch">Teeth per Inch</option>
-<option value="ten_thousandths_inches">Ten Thousandths Inches</option>
-<option value="terafarad">Terafarad</option>
-<option value="teraohms">Teraohms</option>
-<option value="tgw">TGW</option>
-<option value="thai_baht">Thai baht</option>
-<option value="thousandths_inches">Thousandths Inches</option>
-<option value="threads_per_centimeter">Threads Per Centimeter</option>
-<option value="threads_per_inch">Threads Per Inch</option>
-<option value="terahertz">THz</option>
-<option value="toddler_uk">Toddler UK</option>
-<option value="toddler_us">Toddler US</option>
-<option value="tog">Tog</option>
-<option value="tongan_paanga">Tongan paʻanga</option>
-<option value="tons">Tons</option>
-<option value="tons_per_acre">Tons per Acre</option>
-<option value="torr">Torr</option>
-<option value="trinidad_and_tobago_dollar">Trinidad and Tobago dollar</option>
-<option value="tunisian_dinar">Tunisian dinar</option>
-<option value="turkish_lira">Turkish Lira</option>
-<option value="turkmenistani_manat">Turkmenistani manat</option>
-<option value="turns">turns</option>
-<option value="turns_per_centimeter">Turns Per Centimeter</option>
-<option value="turns_per_inch">Turns Per Inch</option>
-<option value="ugandan_shilling">Ugandan shilling</option>
-<option value="ukrainian_hryvnia">Ukrainian hryvnia</option>
-<option value="unidad_de_valor_real">Unidad de Valor Real</option>
-<option value="unisex_br">Unisex BR</option>
-<option value="unisex_eu">Unisex EU</option>
-<option value="unisex_jp">Unisex JP</option>
-<option value="unit_of_alcohol">Unit of Alcohol</option>
-<option value="united_arab_emirates_dirham">United Arab Emirates dirham</option>
-<option value="units">Units</option>
-<option value="unknown_modifier">Unknown modifier</option>
-<option value="uruguayan_peso">Uruguayan peso</option>
-<option value="us_dollars">USD</option>
-<option value="uzbekistan_som">Uzbekistani sum</option>
-<option value="volts_per_gravity">V/g</option>
-<option value="vanuatu_vatu">Vanuatu vatu</option>
-<option value="venezuelan_bolivar">Venezuelan bolívar</option>
-<option value="vickers">Vickers</option>
-<option value="vietnamese_dong">Vietnamese dong</option>
-<option value="volt_amperes">Volt Amperes</option>
-<option value="volts">Volts</option>
-<option value="volts_of_alternating_current">Volts (AC)</option>
-<option value="volts_of_direct_current">Volts (DC)</option>
-<option value="watt_hours">Watt Hours</option>
-<option value="watts">Watts</option>
-<option value="watts_per_kilogram">Watts per Kilogram</option>
-<option value="watts_per_meter_per_celsius">Watts per Meter per Degree Celsius</option>
-<option value="watts_per_meter_per_kelvin">Watts per Meter per Kelvin</option>
-<option value="weeks">weeks</option>
-<option value="west_african_cfa_franc">West African CFA franc</option>
-<option value="wir_euro">WIR Euro</option>
-<option value="wir_franc">WIR Franc</option>
-<option value="womens_au">Womens AU</option>
-<option value="womens_uk">Womens UK</option>
-<option value="womens_us">Womens US</option>
-<option value="words">Words</option>
-<option value="multiplier_x">x</option>
-<option value="yards">Yards</option>
-<option value="years">years</option>
-<option value="yemeni_rial">Yemeni rial</option>
-<option value="yoctofarad">Yoctofarad</option>
-<option value="yottafarad">Yottafarad</option>
-<option value="youth_uk">Youth UK</option>
-<option value="youth_us">Youth US</option>
-<option value="zambian_kwacha">Zambian kwacha</option>
-<option value="zeptofarad">Zeptofarad</option>
-<option value="zettafarad">Zettafarad</option>
-<option value="zimbabwe_dollar">Zimbabwe dollar</option>
-                        </select>
+                        <div class="row">
+                            <div class="col-12 radio mar-btm d-flex align-items-center">
+                                <input id="is_assembly_required_yes" class="customization" type="radio"
+                                    name="is_assembly_required[0][value]" value="true" required checked>
+                                <label for="is_assembly_required_yes" class="mb-0 ml-2">{{ translate('Yes') }}</label>
+                            </div>
+                            <div class="col-12 radio mar-btm d-flex align-items-center">
+                                <input id="is_assembly_required_no" class="customization" type="radio"
+                                    name="is_assembly_required[0][value]" value="false"  required>
+                                <label for="is_assembly_required_no" class="mb-0 ml-2">{{ translate('No') }}</label>
+                            </div>
+                            {{-- <input type="hidden" name="gift_options[0][language_tag]" value="en_US" /> --}}
+                            <input type="hidden" name="is_assembly_required[0][marketplace_id]" value="{{ env('SPAPI_LWA_MARKETPLACE_ID') }}" />
                         </div>
+                    </div>
                 </div>
-
-                {{-- Mount thread size (inches) --}}
+                {{-- Required Assembly --}}
 
                 <hr>
-                {{-- Finish Type --}}
+
+                {{-- Load Capacity --}}
+
+                <div class="row"> <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;"> Load Capacity</label></div>
                 <div class="form-group row">
-                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">Finish
-                        Type</label>
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;"> Load Capacity</label>
+                    <div class="col-xxl-9"> <input type="text" class="form-control " name="load_capacity[0][value]" placeholder="Example: 3" />
+                        <input type="hidden" name="load_capacity[0][marketplace_id]" value="{{ env('SPAPI_LWA_MARKETPLACE_ID') }}" />
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;"> Load Capacity Unit</label>
                     <div class="col-xxl-9">
-                        <select class="form-control aiz-selectpicker" placeholder="Example: Enamel"
-                            name="finish_type[0][value]" id="finish_type[0][value]" data-live-search="true">
-                            <option value="" default>Select</option>
+                        <input type="text" class="form-control " name="load_capacity[0][unit]" placeholder="lbs" value="lbs" />
+                    </div>
+                </div>
+
+                {{-- Load Capacity --}}
+<hr>
+ {{-- Finish Type --}}
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">Finish Type</label>
+                    <div class="col-xxl-9">
+                        <input list="finish_typei" type="text" class="form-control " name="item_shape[0][value]" placeholder="Example: Enamel" />
+                </div>
+                  <datalist id="finish_typei">
                             <option value="Brushed">Brushed</option>
                             <option value="Lacquered">Lacquered</option>
+                            <option value="Oil Rubbed">Oil Rubbed</option>
                             <option value="Painted">Painted</option>
                             <option value="Polished">Polished</option>
                             <option value="Powder Coated">Powder Coated</option>
-                        </select>
+                        </datalist>
                         <input type="hidden" name="finish_type[0][language_tag]" value="en_US" />
-                        <input type="hidden" name="finish_type[0][marketplace_id]"
-                            value="{{ env('SPAPI_LWA_MARKETPLACE_ID') }}" />
+                        <input type="hidden" name="finish_type[0][marketplace_id]" value="{{ env('SPAPI_LWA_MARKETPLACE_ID') }}" />
                     </div>
-                </div>
                 {{-- Finish Type --}}
-{{-- Base Type --}}
+
+                {{-- Base Type --}}
                 <div class="form-group row">
                     <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">Base Type
                         <span class="text-danger">*</span></label>
                     <div class="col-xxl-9">
-                        <select class="form-control aiz-selectpicker" placeholder="Example: Pedestal"
-                            name="base_type[0][value]" id="base_type[0][value]" data-live-search="true" required>
-                            <option>Select</option>
-                            <option value="Flat">Flat</option>
-                            <option value="Tripod">Tripod</option>
-                        </select>
+                        <input list="base_typei" type="text" class="form-control " name="base_type[0][value]" placeholder="Example: Pedestal" required />
+                        <datalist id="base_typei">
+                            <option value="Leg">Leg</option>
+                            <option value="Pedestal">Pedestal</option>
+                        </datalist>
                     </div>
                 </div>
                 {{-- Base Type --}}
 
-                <hr>
-                {{-- Unit Count --}}
 
-<div class="row"><label class="col-xxl-3 col-from-label fs-13 font-weight-bold"
-style="color:#002f36;">Unit Count</label></div>
-<div class="form-group row">
-<label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">Unit Count <span class="text-danger">*</span></label>
-<div class="col-xxl-9"> <input type="text" class="form-control " name="unit_count[0][value]" placeholder="Example: 3" required>
-<input type="hidden" name="unit_count[0][marketplace_id]" value="{{ env('SPAPI_LWA_MARKETPLACE_ID') }}" />
-</div>
-</div>
-<div class="form-group row">
-<label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">Unit Count Type <span class="text-danger">*</span></label>
-<div class="col-xxl-9">                         
-<input type="text" class="form-control " name="unit_count[0][type][value]" placeholder="Example: Ounces" required>
-<input type="hidden" name="unit_count[0][type][language_tag]" value="en_US" />
-</div>
-</div>
-
-{{-- Unit Count --}}
-<hr>
-
- {{-- release Date --}}
-                <div class="form-group row">
-                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">Release Date </label>
-                    <div class="col-xxl-9"> <input type="date" class="form-control "
-                            name="street_date[0][value]" placeholder="MM/DD/YYYY">
-                        <input type="hidden" name="street_date[0][marketplace_id]"
-                            value="{{ env('SPAPI_LWA_MARKETPLACE_ID') }}" />
-                    </div>
-                </div>
-                {{-- release Date --}}
 
                 {{-- Product Site Launch Date --}}
                 <div class="form-group row">
@@ -1423,8 +559,166 @@ style="color:#002f36;">Unit Count</label></div>
                     </div>
                 </div>
                 {{-- Product Site Launch Date --}}
+ {{-- League Name --}}
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">League Name
+                    </label>
+                    <div class="col-xxl-9">
+                        {{-- <input type="text" class="form-control " name="league_name[0][value]"placeholder="Example: NBA"> --}}
+                        <select class="form-control aiz-selectpicker" placeholder="Example: Pedestal" name="league_name[0][value]" id="league_name[0][value]" data-live-search="true" >
+<option value="" default>Select</option>
+<option value="Canadian Football League">Canadian Football League</option>
+<option value="Canadian Premier League">Canadian Premier League</option>
+<option value="Dutch Soccer">Dutch Soccer</option>
+<option value="E-Sports">E-Sports</option>
+<option value="English Soccer">English Soccer</option>
+<option value="European Basketball">European Basketball</option>
+<option value="Formula 1">Formula 1</option>
+<option value="French Soccer">French Soccer</option>
+<option value="German Soccer">German Soccer</option>
+<option value="Hockey India League">Hockey India League</option>
+<option value="I-League">I-League</option>
+<option value="Indian Premier League">Indian Premier League</option>
+<option value="Indian Soccer League">Indian Soccer League</option>
+<option value="International Cricket">International Cricket</option>
+<option value="Italian Soccer">Italian Soccer</option>
+<option value="Japanese Baseball">Japanese Baseball</option>
+<option value="Japanese Basketball">Japanese Basketball</option>
+<option value="Japanese Soccer">Japanese Soccer</option>
+<option value="LPGA">LPGA</option>
+<option value="Mexican Football Federation">Mexican Football Federation</option>
+<option value="Minor League Baseball">Minor League Baseball</option>
+<option value="MLB">MLB</option>
+<option value="MLS">MLS</option>
+<option value="NASCAR">NASCAR</option>
+<option value="National Lacrosse League">National Lacrosse League</option>
+<option value="National Teams">National Teams</option>
+<option value="NBA">NBA</option>
+<option value="NCAA">NCAA</option>
+<option value="NFL">NFL</option>
+<option value="NHL">NHL</option>
+<option value="NWSL">NWSL</option>
+<option value="Other Soccer Leagues">Other Soccer Leagues</option>
+<option value="PGA">PGA</option>
+<option value="Portuguese Soccer">Portuguese Soccer</option>
+<option value="Premier Badminton League">Premier Badminton League</option>
+<option value="Pro Kabaddi League">Pro Kabaddi League</option>
+<option value="Pro Volleyball League">Pro Volleyball League</option>
+<option value="Pro Wrestling League">Pro Wrestling League</option>
+<option value="Scottish Soccer">Scottish Soccer</option>
+<option value="Spanish Soccer">Spanish Soccer</option>
+<option value="Tennis">Tennis</option>
+<option value="UFC">UFC</option>
+<option value="WNBA">WNBA</option>
+<option value="World Baseball Classic">World Baseball Classic</option>
+<option value="World Cup Soccer">World Cup Soccer</option>
+<option value="WUSA">WUSA</option>
+<option value="WWE">WWE</option>
+<option value="X-Games">X-Games</option>
+</select>
+                        <input type="hidden" name="league_name[0][language_tag]" value="en_US" />
+                        <input type="hidden" name="league_name[0][marketplace_id]"
+                            value="{{ env('SPAPI_LWA_MARKETPLACE_ID') }}" />
+                    </div>
+                </div>
+                {{-- League Name --}}
 
-             
+                {{-- Team Name --}}
+                <div class="form-group row">
+                    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">Team Name
+                    </label>
+                    <div class="col-xxl-9">
+                        {{-- <input type="text" class="form-control " name="team_name[0][value]" placeholder="Example: Seattle Seahawks"> --}}
+                        <select class="form-control aiz-selectpicker" placeholder="Example: Pedestal" name="team_name[0][value]" id="team_name[0][value]" data-live-search="true" >
+<option value="" default>Select</option>
+<option value="Canadian Football League">Canadian Football League</option>
+<option value="Canadian Premier League">Canadian Premier League</option>
+<option value="Dutch Soccer">Dutch Soccer</option>
+<option value="E-Sports">E-Sports</option>
+<option value="English Soccer">English Soccer</option>
+<option value="European Basketball">European Basketball</option>
+<option value="Formula 1">Formula 1</option>
+<option value="French Soccer">French Soccer</option>
+<option value="German Soccer">German Soccer</option>
+<option value="Hockey India League">Hockey India League</option>
+<option value="I-League">I-League</option>
+<option value="Indian Premier League">Indian Premier League</option>
+<option value="Indian Soccer League">Indian Soccer League</option>
+<option value="International Cricket">International Cricket</option>
+<option value="Italian Soccer">Italian Soccer</option>
+<option value="Japanese Baseball">Japanese Baseball</option>
+<option value="Japanese Basketball">Japanese Basketball</option>
+<option value="Japanese Soccer">Japanese Soccer</option>
+<option value="LPGA">LPGA</option>
+<option value="Mexican Football Federation">Mexican Football Federation</option>
+<option value="Minor League Baseball">Minor League Baseball</option>
+<option value="MLB">MLB</option>
+<option value="MLS">MLS</option>
+<option value="NASCAR">NASCAR</option>
+<option value="National Lacrosse League">National Lacrosse League</option>
+<option value="National Teams">National Teams</option>
+<option value="NBA">NBA</option>
+<option value="NCAA">NCAA</option>
+<option value="NFL">NFL</option>
+<option value="NHL">NHL</option>
+<option value="NWSL">NWSL</option>
+<option value="Other Soccer Leagues">Other Soccer Leagues</option>
+<option value="PGA">PGA</option>
+<option value="Portuguese Soccer">Portuguese Soccer</option>
+<option value="Premier Badminton League">Premier Badminton League</option>
+<option value="Pro Kabaddi League">Pro Kabaddi League</option>
+<option value="Pro Volleyball League">Pro Volleyball League</option>
+<option value="Pro Wrestling League">Pro Wrestling League</option>
+<option value="Scottish Soccer">Scottish Soccer</option>
+<option value="Spanish Soccer">Spanish Soccer</option>
+<option value="Tennis">Tennis</option>
+<option value="UFC">UFC</option>
+<option value="WNBA">WNBA</option>
+<option value="World Baseball Classic">World Baseball Classic</option>
+<option value="World Cup Soccer">World Cup Soccer</option>
+<option value="WUSA">WUSA</option>
+<option value="WWE">WWE</option>
+<option value="X-Games">X-Games</option>
+</select>
+                        <input type="hidden" name="team_name[0][language_tag]" value="en_US" />
+                        <input type="hidden" name="team_name[0][marketplace_id]"
+                            value="{{ env('SPAPI_LWA_MARKETPLACE_ID') }}" />
+                    </div>
+                </div>
+                {{-- Team Name --}}
+
+
+                {{-- Riser Color --}}
+                <div class="form-group row">
+    <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">Riser Color</label>
+    <div class="col-xxl-9">
+        <input list="riser_colori" type="text" class="form-control " name="riser_color[0][value]" placeholder="Example: Red"  />
+        <datalist id="riser_colori">
+            <option value="Beige">Beige</option>
+            <option value="Black">Black</option>
+            <option value="Blue">Blue</option>
+            <option value="Bronze">Bronze</option>
+            <option value="Brown">Brown</option>
+            <option value="Clear">Clear</option>
+            <option value="Gold">Gold</option>
+            <option value="Green">Green</option>
+            <option value="Grey">Grey</option>
+            <option value="Metallic">Metallic</option>
+            <option value="Multicolor">Multicolor</option>
+            <option value="Off White">Off White</option>
+            <option value="Orange">Orange</option>
+            <option value="Pink">Pink</option>
+            <option value="Purple">Purple</option>
+            <option value="Red">Red</option>
+            <option value="Silver">Silver</option>
+            <option value="Turquoise">Turquoise</option>
+            <option value="White">White</option>
+            <option value="Yellow">Yellow</option>
+        </datalist>
+    </div>
+</div>
+                {{-- Riser Color --}}
+
             </div>
         </div>
 
@@ -1443,12 +737,12 @@ style="color:#002f36;">Unit Count</label></div>
                 {{-- SKU --}}
 
                 {{-- Quantity --}}
-                
+
                 <input type="hidden" name="fulfillment_availability[0][marketplace_id]" value="{{env('SPAPI_LWA_MARKETPLACE_ID')}}"/>
                 <div class="form-group row">
                     <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;"> Quantity <span class="text-danger">*</span></label>
                     <div class="col-xxl-9">
-                        <input type="text" class="form-control " name="fulfillment_availability[0][quantity]" placeholder="152" required="" />                       
+                        <input type="text" class="form-control " name="fulfillment_availability[0][quantity]" placeholder="152" required="" />
                     </div>
                 </div>
                 {{-- Quantity --}}
@@ -1471,7 +765,7 @@ style="color:#002f36;">Unit Count</label></div>
                             placeholder="MM/DD/YYYY" />
                     </div>
                 </div>
-                
+
                 {{-- <input type="hidden" class="form-control " name="fulfillment_availability[0][is_inventory_available]" value="true"/> --}}
                 {{-- Restock Date --}}
 
@@ -2654,7 +1948,7 @@ placeholder="Example: New">
 
 
                 {{-- Warranty Description --}}
-                <div class="form-group row">
+                {{-- <div class="form-group row">
                     <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">
                         Warranty Description <span class="text-danger">*</span></label>
                     <div class="col-xxl-9"> <input type="text" class="form-control" name="warranty_description[0][value]" placeholder="Example: 2 Year Manufacturer" required="" />
@@ -2662,7 +1956,7 @@ placeholder="Example: New">
                         <input type="hidden" name="warranty_description[0][marketplace_id]"
                             value="{{ env('SPAPI_LWA_MARKETPLACE_ID') }}" />
                     </div>
-                </div>
+                </div> --}}
                 {{-- Warranty Description --}}
 
                 {{--  Are batteries required? --}}
@@ -2807,7 +2101,7 @@ placeholder="Example: New">
 
                 <div class="form-group row">
                     <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">California Proposition 65 Chemical Name(s)</label>
-                    <div class="col-xxl-9">                        
+                    <div class="col-xxl-9">
                         <select class="form-control aiz-selectpicker"
                             name="california_proposition_65[0][chemical_names][0]"
                             id="california_proposition_65[0][chemical_names][0]" data-live-search="true"
@@ -2990,6 +2284,11 @@ placeholder="Example: New">
              {{--  Compliance Media --}}
 
         {{--  Compliance Media Content Type --}}
+
+        <div class="row">
+            <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">Compliance Media</label>
+        </div>
+
         <div class="form-group row">
             <label class="col-xxl-3 col-from-label fs-13 font-weight-bold" style="color:#002f36;">Compliance Media
                 Content Type</label>
@@ -3346,6 +2645,31 @@ placeholder="Example: New">
                 </select>
             </div>
         </div> {{-- GHS Chemical H Code --}}
+
+ <hr>
+    <div class="row pt-3">
+        <div class="col-xxl-3">&nbsp;</div>
+        <div class="col-xxl-9 position-relative">
+            <input type="hidden" name="onlydraft" id="onlydraft" value="false"/>
+            <div class="col-12 p-0">
+ <button type="submit"
+                class="mx-0 btn btn-success w-230px btn-md rounded-2 fs-14 fw-700 shadow-success action-btn"
+                style="background:#138296;border:none;border-radius:0 !important;box-shadow:none !important;" id="saveDraft">Save Draft</button>
+
+                <button type="submit"
+                class="mx-0 btn btn-success w-230px btn-md rounded-2 fs-14 fw-700 shadow-success action-btn"
+                style="background:#138296;border:none;border-radius:0 !important;box-shadow:none !important;" id="SavenPublish">Save & Publish</button>
+            </div>
+             {{-- loader --}}
+                <div id="loaderContainer2" class="col-7 align-content-center" style="display:none;">
+                    <div class="col text-center">
+                        <div class="loader mx-auto"></div>
+                    </div>
+                </div>
+                {{-- loader --}}
+
+        </div>
+    </div>
         </div>
 
 
@@ -3355,13 +2679,5 @@ placeholder="Example: New">
 
 
     </div>
-    <hr>
-    <div class="row pt-3">
-        <div class="col-xxl-3">&nbsp;</div>
-        <div class="col-xxl-9">
-            <button type="submit" name="button" value="submit"
-                class="mx-0 btn btn-success w-230px btn-md rounded-2 fs-14 fw-700 shadow-success action-btn"
-                style="background:#138296;border:none;border-radius:0 !important;box-shadow:none !important;">Save</button>
-        </div>
-    </div>
+
 </form>

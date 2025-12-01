@@ -15,25 +15,43 @@ class AmazonProductService
 
      public function __construct($channel='Amazon')
     {
-        $this->channel = $channel;
-        $this->marketplaceId = config("channel.{$channel}.marketplace_id");
-        $this->sellerId = config("channel.{$channel}.seller_id");
-        $this->accessToken = config("channel.{$channel}.access_token", 'default_token');
+        $this->clientId = env('SPAPI_LWA_CLIENT_ID');
+        $this->clientSecret = env('SPAPI_LWA_CLIENT_SECRET');
+        $this->refreshToken = env('SPAPI_LWA_REFRESH_TOKEN');
+        $this->region = env('SPAPI_REGION', 'us-east-1');
+        $this->marketplaceId = env('SPAPI_LWA_MARKETPLACE_ID');
+        $this->awsAccessKey = env('AWS_ACCESS_KEY_ID');
+        $this->awsSecretKey = env('AWS_SECRET_ACCESS_KEY');
+        $this->endpoint = 'https://sellingpartnerapi-na.amazon.com';
+        $this->sellerId=env('SPAPI_LWA_SELLER_ID');
     }
 
-    public function getAccessToken(): string
-    {
-        $url = 'https://api.amazon.com/auth/o2/token';
-        $response = Http::withoutVerifying()->asForm()->post($url, [
-            'grant_type' => 'refresh_token',
-            'refresh_token' => env('SPAPI_LWA_REFRESH_TOKEN'),
-            'client_id' => env('SPAPI_LWA_CLIENT_ID'),
-            'client_secret' => env('SPAPI_LWA_CLIENT_SECRET'),
-        ]);
-     
-        $data = $response->json();
-        return $data['access_token'];
+
+     private function getAccessToken()
+{
+    try {
+        $response = Http::withoutVerifying()
+            ->asForm()
+            ->post('https://api.amazon.com/auth/o2/token', [
+                'grant_type' => 'refresh_token',
+                'refresh_token' => $this->refreshToken,
+                'client_id' => $this->clientId,
+                'client_secret' => $this->clientSecret,
+            ]);
+
+        if ($response->successful()) {
+            $data = $response->json();
+            return $data['access_token'];
+        } else {
+            Log::error('Amazon OAuth failed: ' . $response->body());
+            return null;
+        }
+    } catch (\Exception $e) {
+        Log::error('Amazon OAuth exception: ' . $e->getMessage());
+        return null;
     }
+}
+
 
      public function makeApiRequest(string $endpoint, bool $isexternal = false, string $method = 'GET', array $params = [], array $payload = [], bool $useSandbox = false)
     {
@@ -69,7 +87,19 @@ class AmazonProductService
         }
     }
 
-     public function getProductTypeByKeyword($keywords)
+
+      public function getProductTypeByName($name)
+    {
+        $params = [
+            'marketplaceIds' => env('SPAPI_LWA_MARKETPLACE_ID'),
+            'itemName' => $name,
+            'locale' => 'en_US'
+        ];
+        $productTypes = $this->makeApiRequest("https://sellingpartnerapi-na.amazon.com/definitions/2020-09-01/productTypes", true, 'GET', $params, [], false);
+        return $productTypes;
+    }
+
+      public function getProductTypeByKeyword($keywords)
     {
         $params = [
             'marketplaceIds' => env('SPAPI_LWA_MARKETPLACE_ID'),
@@ -92,24 +122,24 @@ class AmazonProductService
         return $catalog['items'][0];
     }
 
-    
+
 
          public function getschemaByProductType($productType){
             return $schema = app(SchemaFetcherService::class)->getSchema($productType);
          }
 
-            
+
 
          public function fetchSchema($schemaUrl){
             return $schema = app(SchemaFetcherService::class)->fetchSchemaProduct($schemaUrl);
          }
-        
+
          public function getexistingListing($sku){
 
                 $accessToken = $this->getAccessToken();
                 $sellerId = env('SPAPI_LWA_SELLER_ID');
                 $marketplaceId = env('SPAPI_LWA_MARKETPLACE_ID');
-                $includedData = 'issues,attributes,summaries'; 
+                $includedData = 'issues,attributes,summaries';
                 $query = http_build_query([
                 'marketplaceIds' => $marketplaceId,
                 'issueLocale' => 'en_US',
@@ -124,11 +154,11 @@ class AmazonProductService
                         'x-amz-access-token' => $accessToken,
                     ])
                     ->baseUrl('https://sellingpartnerapi-na.amazon.com')
-                    ->get($url); 
+                    ->get($url);
                 return $response->json();
             }
 
-         
+
          public function ItemValidationPreviewDraft($sku, $productType, $attributes)
 {
 
@@ -137,14 +167,14 @@ class AmazonProductService
     $marketplaceId = env('SPAPI_LWA_MARKETPLACE_ID');
 
     $query = http_build_query([
-        'marketplaceIds' => $marketplaceId,        
+        'marketplaceIds' => $marketplaceId,
         'mode' => 'VALIDATION_PREVIEW',
         'issueLocale' => 'en_US'
     ]);
-    
+
     $attribute['productType']= $productType;
     $attribute['requirements']= "LISTING";
-    
+
 
     $url = "/listings/2021-08-01/items/{$sellerId}/{$sku}?{$query}";
 $response = Http::withoutVerifying()
@@ -161,7 +191,7 @@ $response = Http::withoutVerifying()
     return $response->json();
 }
     public function ItemValidationPreview($sku, $productType, $payload)
-    {        
+    {
         $accessToken = $this->getAccessToken();
         $response = Http::withoutVerifying()
             ->withHeaders([
@@ -173,14 +203,14 @@ $response = Http::withoutVerifying()
             ->withToken($accessToken)
             ->baseUrl('https://sellingpartnerapi-na.amazon.com')
             ->put("/listings/2021-08-01/items/" . env('SPAPI_LWA_SELLER_ID') . "/{$sku}?marketplaceIds=" . env('SPAPI_LWA_MARKETPLACE_ID') . "&mode=VALIDATION_PREVIEW&issueLocale=en_US", [
-                "productType" => $productType,                
+                "productType" => $productType,
                 "requirements" => "LISTING",
                 "attributes" =>  $payload
             ]);
         return $response->json();
     }
 
-    
+
       public function itempushAsDraft($sku, $productType, $payload)
     {
 

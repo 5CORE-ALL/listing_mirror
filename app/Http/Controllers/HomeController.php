@@ -151,7 +151,7 @@ class HomeController extends Controller
         }
     }
 
-    public function registration(Request $request)
+    public function registration1(Request $request)
     {
         if(get_setting('customer_registration_verify') === '1' ){
             abort(404);
@@ -183,7 +183,7 @@ class HomeController extends Controller
         return view('auth.' . get_setting('authentication_layout_select') . '.user_registration', compact('email','phone'));
     }
 
-    public function cart_login(Request $request)
+    public function cart_logi1n(Request $request)
     {
         $user = null;
         if ($request->get('phone') != null) {

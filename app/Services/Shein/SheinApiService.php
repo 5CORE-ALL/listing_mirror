@@ -246,4 +246,33 @@ $timestamp = now()->timestamp * 1000;
         }
 
 
+
+public function BulletPointsShein($bulletPoints, $sku, $productName, $upc){
+   if (!is_array($bulletPoints) || empty($bulletPoints)) {
+        return ['error' => 'Bullet points must be a non-empty array'];
+    }
+    // Normalize bullet points
+    $cleanedBullets = array_map(function($point) {
+        $point = trim($point);
+        return strlen($point) > 0 ? ucfirst($point) : null;
+    }, $bulletPoints);
+    // Filter out nulls
+    $cleanedBullets = array_filter($cleanedBullets);
+
+  // Merge into a single description string
+    $mergedDescription = implode('. ', $cleanedBullets) . '.';
+ $mergedDescription = $metadata . $mergedDescription;
+ return [
+        'category_id' => null,
+        'suit_flag' => 0,
+        'multi_language_desc_list' => [
+            [
+                'language' => 'en',
+                'description' => $mergedDescription
+            ]
+        ]
+    ];
+
+    }
+    
 }

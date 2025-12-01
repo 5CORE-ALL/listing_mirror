@@ -234,7 +234,7 @@ public function pushToEbay(array $payload)
     $response = Http::withoutVerifying()
         ->withHeaders($headers)
         ->put($endpoint, $payload);
-
+    dd($response->body());
     if ($response->successful()) {
         return $response->json();
     }

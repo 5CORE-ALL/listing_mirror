@@ -72,6 +72,8 @@ use App\Http\Controllers\AmazonInventoryReportController;
 
 use App\Http\Controllers\SheinListingProductController;
 use App\Http\Controllers\TemuListingProductController;
+use App\Http\Controllers\WayfairListingProductController;
+use App\Services\Shein\SheinApiService;
 /*
   |--------------------------------------------------------------------------
   | Admin Routes
@@ -91,7 +93,9 @@ Route::controller(UpdateController::class)->group(function () {
     Route::post('/purchase_code', 'purchase_code')->name('update.code');
 });
 
-Route::get('/admin', [AdminController::class, 'admin_dashboard'])->name('admin.dashboard')->middleware(['auth', 'admin', 'prevent-back-history']);
+// Route::get('/admin', [AdminController::class, 'admin_dashboard'])->name('admin.dashboard')->middleware(['auth', 'admin', 'prevent-back-history']);
+Route::get('/admin', [ListingMarketplaceController::class, 'index'])->name('admin.dashboard')->middleware(['auth', 'admin', 'prevent-back-history']);
+
 Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-back-history']], function () {
 
     // category
@@ -770,26 +774,26 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
 
     Route::controller(WallmartListingProductController::class)->group(function () {
 
-        Route::get('/wallmart/product/create/token', 'createToken')->name('wallmart.createToken');
-        Route::get('/wallmart/product/create', 'create')->name('wallmart.create');
-        Route::get('/wallmart/product/liston/wallmart', 'listOnWallMart')->name('liston.wallmart');
+        Route::get('/walmart/product/create/token', 'createToken')->name('walmart.createToken');
+        Route::get('/walmart/product/create', 'create')->name('walmart.create');
+        Route::get('/walmart/product/liston/wallmart', 'listOnWallMart')->name('liston.wallmart');
 
-        Route::get('/wallmart/get/product/type', 'getProductType')->name('wallmart.getproduct.type');
-        Route::get('/wallmart/get/product/schema', 'getProductTypeDefinitiongetJSONSchema')->name('wallmart.getproductschema');
+        Route::get('/walmart/get/product/type', 'getProductType')->name('walmart.getproduct.type');
+        Route::get('/walmart/get/product/schema', 'getProductTypeDefinitiongetJSONSchema')->name('wallmart.getproductschema');
 
-        Route::post('/wallmart/find/keyword', 'findKeyword')->name('products.wallmart.findkeyword');
-        Route::post('/wallmart/product/type/schema', 'getSchemabyProductType')->name('products.wallmart.getProductSchema');
-        Route::post('/wallmart/product/type/schema2', 'getProductSchema')->name('products.wallmart.getProductSchema2');
+        Route::post('/walmart/find/keyword', 'findKeyword')->name('products.walmart.findkeyword');
+        Route::post('/walmart/product/type/schema', 'getSchemabyProductType')->name('products.wallmart.getProductSchema');
+        Route::post('/walmart/product/type/schema2', 'getProductSchema')->name('products.wallmart.getProductSchema2');
 
-        Route::post('/wallmart/product/submit/draft/direct', 'submitDraftDirect')->name('products.wallmart.submitDraftDirect');
-        Route::post('/wallmart/product/submit/draft', 'submitDraft')->name('products.wallmart.submitDraft');
-        Route::post('/wallmart/product/submit/wallmart/draft', 'wallmartsubmitDraftProcess')->name('products.wallmart.wallmartsubmitDraftProcess');
+        Route::post('/walmart/product/submit/draft/direct', 'submitDraftDirect')->name('products.wallmart.submitDraftDirect');
+        Route::post('/walmart/product/submit/draft', 'submitDraft')->name('products.walmart.submitDraft');
+        Route::post('/walmart/product/submit/walmart/draft', 'wallmartsubmitDraftProcess')->name('products.wallmart.wallmartsubmitDraftProcess');
 
-        Route::post('/wallmart/product/get/recommendations', 'getProductRecommendations')->name('products.wallmart.getrecommendations');
+        Route::post('/walmart/product/get/recommendations', 'getProductRecommendations')->name('products.wallmart.getrecommendations');
     });
 
     // ebay1
-    Route::get('/ebay/product/create', [EbayListingProductController::class, 'create']);
+    Route::get('/ebay/product/create', [EbayListingProductController::class, 'create'])->name('ebay1.create');
     Route::post('/ebay/category/recommendations/', [EbayListingProductController::class, 'getCategoryRecommendations'])->name('liston.ebay.category.recommendations');
     Route::post('/ebay/category/get-item-aspects/', [EbayListingProductController::class, 'getItemAspect'])->name('liston.ebay.category.getitemaspects');
     Route::post('/ebay/submit/listing', [EbayListingProductController::class, 'submitListing'])->name('liston.ebay.submitListing');
@@ -798,7 +802,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     // ebay1
 
     // ebay2
-    Route::get('/ebay2/product/create', [Ebay2ListingProductController::class, 'create']);
+    Route::get('/ebay2/product/create', [Ebay2ListingProductController::class, 'create'])->name('ebay2.create');
     Route::post('/ebay2/category/recommendations/', [Ebay2ListingProductController::class, 'getCategoryRecommendations'])->name('liston.ebay2.category.recommendations');
     Route::post('/ebay2/category/get-item-aspects/', [EbayListingProductController::class, 'getItemAspect'])->name('liston.ebay2.category.getitemaspects');
     Route::post('/ebay2/submit/listing', [Ebay2ListingProductController::class, 'submitListing'])->name('liston.ebay2.submitListing');
@@ -807,7 +811,7 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     // ebay2
 
     // ebay3
-    Route::get('/ebay3/product/create', [Ebay3ListingProductController::class, 'create']);
+    Route::get('/ebay3/product/create', [Ebay3ListingProductController::class, 'create'])->name('ebay3.create');
     Route::post('/ebay3/category/recommendations/', [Ebay3ListingProductController::class, 'getCategoryRecommendations'])->name('liston.ebay3.category.recommendations');
     Route::post('/ebay3/category/get-item-aspects/', [EbayListingProductController::class, 'getItemAspect'])->name('liston.ebay3.category.getitemaspects');
     Route::post('/ebay3/submit/listing', [Ebay3ListingProductController::class, 'submitListing'])->name('liston.ebay3.submitListing');
@@ -822,16 +826,27 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
 
     Route::get('/ebay/product/liston/ebay', [EbayListingProductController::class, 'listOneBay'])->name('liston.ebay');
 
+
     // SHOPIFY
+    Route::get('/shopify/product/create', [ShopifyListingProductController::class, 'create'])->name('shopify.create');;
     Route::get('/shopify/product/test', [ShopifyListingProductController::class, 'storeProduct']);
     Route::get('/shopify/product/liston/shopify', [ShopifyListingProductController::class, 'listOnShopify'])->name('liston.shopify');
     // SHOPIFY
 
      // Shein
-    Route::get('/shein/product/create', [SheinListingProductController::class, 'create']);
+    Route::get('/shein/product/create', [SheinListingProductController::class, 'create'])->name('shein.create');;
     Route::post('/shein/get/subcategory', [SheinListingProductController::class, 'subcategory'])->name('liston.shein.subcategory');
     Route::post('/shein/get/attributes', [SheinListingProductController::class, 'getAttributes'])->name('liston.shein.getattributes');
     Route::post('/shein/submit/listing', [SheinListingProductController::class, 'submitListing'])->name('liston.shein.submitListing');
+    Route::get('/shein/test', [SheinApiService::class, 'BulletPointsShein']);
+
+
+    // Wayfair
+    Route::get('/wayfair/product/create', [WayfairListingProductController::class, 'create'])->name('wayfair.create');;
+    Route::post('/wayfair/get/subcategory', [WayfairListingProductController::class, 'subcategory'])->name('liston.wayfair.subcategory');
+    Route::post('/wayfair/get/attributes', [WayfairListingProductController::class, 'getAttributes'])->name('liston.wayfair.getattributes');
+    Route::post('/wayfair/submit/listing', [WayfairListingProductController::class, 'submitListing'])->name('liston.wayfair.submitListing');
+    // Wayfair
 
     // Route::post('/ebay3/category/get-item-aspects/', [EbayListingProductController::class, 'getItemAspect'])->name('liston.ebay3.category.getitemaspects');
     // Route::post('/ebay3/submit/listing', [Ebay3ListingProductController::class, 'submitListing'])->name('liston.ebay3.submitListing');
@@ -840,15 +855,17 @@ Route::group(['prefix' => 'admin', 'middleware' => ['auth', 'admin', 'prevent-ba
     // Shein
 
     // Temu
-    Route::get('/temu/product/create', [TemuListingProductController::class, 'create']);
+    Route::get('/temu/product/create', [TemuListingProductController::class, 'create'])->name('temu.create');;
 
     Route::post('/temu/get/attributes', [TemuListingProductController::class, 'getAttributes'])->name('liston.temu.getattributes');
+
     Route::post('/temu/submit/listing', [TemuListingProductController::class, 'submitListing'])->name('liston.temu.submitListing');
+    
     // Temu
 
 
-    Route::post('/generate-form', [DynamicFormController::class, 'generateFormAjax']);
-Route::post('/get-form-section', [DynamicFormController::class, 'getFormSection']);
+//     Route::post('/generate-form', [DynamicFormController::class, 'generateFormAjax']);
+// Route::post('/get-form-section', [DynamicFormController::class, 'getFormSection']);
 
 
     // amazon listing
@@ -866,4 +883,6 @@ Route::post('/get-form-section', [DynamicFormController::class, 'getFormSection'
 });
 
 Route::get('/system/sitemap-item-add/{item}', [AdminController::class, 'SitemapItems'])->name('sitemap_item_add');
+
+
 

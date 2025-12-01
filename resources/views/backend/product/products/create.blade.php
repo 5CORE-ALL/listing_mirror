@@ -6,6 +6,7 @@
     .amazon-menu{min-height: auto;border-bottom: solid 1px #ccc;padding-bottom: 0 !important;overflow: hidden ;}
     .amazon-menu ul li a{font-size: 14px !important;color: #232f3e!important;letter-spacing: 0.9px;line-height: 20px!important;padding-bottom: 15px!important;padding-left: 15px!important;padding-right: 15px!important;border-radius: 0 !important;}
     .amazon-menu ul li a.active {font-weight: 700!important;border-bottom:5px solid #008296 !important;}
+
 </style>
     @php
         CoreComponentRepository::instantiateShopRepository();
@@ -19,7 +20,7 @@
                     <h1 class="h3">{{ translate('Add New Product') }}</h1>
                 </div>
                 <div class="col">
-                    
+
                 </div>
                 <div class="col text-right">
                     <a class="btn btn-xs btn-soft-primary" href="javascript:void(0);" onclick="clearTempdata()">
@@ -31,7 +32,7 @@
         </div>
 
         <div class="col-12">
-            
+
             {{-- MENU ITEMS --}}
             <div class="col-12">
                 <!-- page side nav -->
@@ -106,23 +107,23 @@
                     </div>
                 @endif
 
-                <div class="col-12" id="amazon_errors"></div>                
-                <div class="col-12" id="form-container">                           
+                <div class="col-12" id="amazon_errors"></div>
+                <div class="col-12" id="form-container">
                     @include('backend.product.products.Amazon_Partials.item_stand_full')
-                    {{-- 
+                    {{--
                     @include('backend.product.products.Amazon_Partials.microphone_stand')
                     @include('backend.product.products.Amazon_Partials.microphone_stand_full')
                     @include('backend.product.products.Amazon_Partials.adhesive_tapes_full')
                     @include('backend.product.products.Amazon_Partials.speaker_amplifier_stand')
-                    @include('backend.product.products.Amazon_Partials.speaker_amplifier_stand_full') 
+                    @include('backend.product.products.Amazon_Partials.speaker_amplifier_stand_full')
                     @include('backend.product.products.Amazon_Partials.stool_seating_full')
                     --}}
-                    
+
                 </div>
             </div>
             </div>
             {{-- TAB ITEMS --}}
-            
+
         </div>
     </div>
 
@@ -130,112 +131,243 @@
 
 @section('script')
     <script type="text/javascript">
-        const MAX_BULLETS = 10;
+      const MAX_BULLETS = 10;
+const MAX_GK = 5;
+const MAX_SPECIAL_FEATURES = 5;
+const MAX_materials = 14;
 
-        function reindexBulletPoints() {
-            const container = document.getElementById('bulletpoint_container');
-            const children = container.children;
+function reindexFields(containerId, labelPrefix, inputType, inputNamePrefix) {
+    const container = document.getElementById(containerId);
+    const children = container.children;
 
-            for (let i = 0; i < children.length; i++) {
-                const div = children[i];
-                const label = div.querySelector('label');
-                const textarea = div.querySelector('textarea');
+    for (let i = 0; i < children.length; i++) {
+        const div = children[i];
+        const label = div.querySelector('label');
+        const input = div.querySelector('input, textarea');
 
-                label.innerHTML = `Bullet Point ${i + 1} <span class="text-danger">*</span>`;
-                textarea.name = `bullet_point[${i}][value]`;
-            }
-
-            // Update button visibility
-            updateBulletPointButtons(children.length);
+        if (label) {
+            label.innerHTML = `${labelPrefix} ${i + 1} <span class="text-danger">*</span>`;
         }
-
-        function addmorebulletpoint() {
-            const container = document.getElementById('bulletpoint_container');
-
-            if (container.children.length >= MAX_BULLETS) return;
-
-            const div = document.createElement('div');
-            div.className = 'form-group row';
-
-            const label = document.createElement('label');
-            label.className = 'col-xxl-3 col-from-label fs-13 font-weight-bold';
-            label.style.color = '#002f36';
-
-            const inputDiv = document.createElement('div');
-            inputDiv.className = 'col-xxl-9';
-
-            const textarea = document.createElement('textarea');
-            textarea.className = 'form-control';
-            textarea.placeholder = 'Example: 2 Year Manufacturer';
-            textarea.required = true;
-
-            inputDiv.appendChild(textarea);
-            div.appendChild(label);
-            div.appendChild(inputDiv);
-            container.appendChild(div);
-
-            reindexBulletPoints();
+        if (input) {
+            input.name = `${inputNamePrefix}[${i}][value]`;
         }
-
-        function removelastbulletpoint() {
-            const container = document.getElementById('bulletpoint_container');
-
-            if (container.children.length > 1) {
-                container.removeChild(container.lastChild);
-                reindexBulletPoints(); 
-            }
-        }
-
-        function updateBulletPointButtons(count) {
-            if (count >= MAX_BULLETS) { $("#addmorebulletpoint").hide(); }  else { $("#addmorebulletpoint").show(); }
-            if (count <= 1) { $("#removelastbulletpoint").hide(); }  else { $("#removelastbulletpoint").show(); }
-        }
-
-          $(document).on('click', '#addmorebulletpoint', function () { addmorebulletpoint(); });
-          $(document).on('click', '#removelastbulletpoint', function () { removelastbulletpoint(); });
-       
-
-
-            $(document).on('submit', '#amazonFormSubmit', function (e) {
-                e.preventDefault();
-                submitAmazonDraft(this);            
-            });
-
-function submitAmazonDraft(form) {
-    const formData = new FormData(form);
-    $.ajax({
-        headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
-        type: "POST",
-        url: form.action,
-        data: formData,
-        processData: false,
-        contentType: false, 
-        success: function(response) {
-            console.log(response);
-            const container = document.getElementById("amazon_errors");
-            container.innerHTML = "";
-            if (response.issues && response.issues.length > 0) {
-                const ul = document.createElement("ul");
-                response.issues.forEach(issue => {
-                    const li = document.createElement("li");
-                    li.textContent = `${issue.message} (Code: ${issue.code}, Severity: ${issue.severity})`;
-                    ul.appendChild(li);
-                });
-                container.appendChild(ul);
-            } else { container.textContent = "✅ No issues found"; }
-
-            if (response.status == 'ACCEPTED') { container.textContent = response; } 
-            else { console.warn('Unexpected response:', response); }
-        },
-        error: function(xhr) {
-            console.error('AJAX error:', xhr.responseText);
-        }
-    });
-
-    return false;
+    }
 }
 
-        function findItemName(itemname) {
+function updateButtons(containerId, maxCount, addBtnId, removeBtnId) {
+    const count = document.getElementById(containerId).children.length;
+    $(`#${addBtnId}`).toggle(count < maxCount);
+    $(`#${removeBtnId}`).toggle(count > 1);
+}
+
+function addField(containerId, labelPrefix, inputType, inputNamePrefix, maxCount, inputlist) {
+    const container = document.getElementById(containerId);
+    if (container.children.length >= maxCount) return;
+
+    const index = container.children.length;
+
+    const div = document.createElement('div');
+    div.className = 'form-group row';
+
+    const label = document.createElement('label');
+    label.className = 'col-xxl-3 col-form-label fs-13 font-weight-bold';
+    label.style.color = '#002f36';
+    label.innerHTML = `${labelPrefix} ${index + 1} <span class="text-danger">*</span>`;
+
+    const inputDiv = document.createElement('div');
+    inputDiv.className = 'col-xxl-9';
+
+    const input = document.createElement(inputType);
+    input.className = 'form-control';
+    input.placeholder = 'Example: 2 Year Manufacturer';
+    input.required = true;
+    input.name = `${inputNamePrefix}[${index}][value]`;
+    if (inputlist) input.setAttribute('list', inputlist);
+
+    inputDiv.appendChild(input);
+    div.appendChild(label);
+    div.appendChild(inputDiv);
+    container.appendChild(div);
+
+    updateButtons(containerId, maxCount, `addmore${inputNamePrefix}`, `remove${inputNamePrefix}`);
+}
+
+function removeField(containerId, labelPrefix, inputType, inputNamePrefix, maxCount, inputlist) {
+    const container = document.getElementById(containerId);
+    if (container.children.length > 1) {
+        container.removeChild(container.lastChild);
+        reindexFields(containerId, labelPrefix, inputType, inputNamePrefix);
+        updateButtons(containerId, maxCount, `addmore${inputNamePrefix}`, `remove${inputNamePrefix}`);
+    }
+}
+
+// Bullet Points
+$(document).on('click', '#addmorebulletpoint', () => {
+    addField('bulletpoint_container', 'Bullet Point', 'textarea', 'bullet_point', MAX_BULLETS, '');
+});
+$(document).on('click', '#removelastbulletpoint', () => {
+    removeField('bulletpoint_container', 'Bullet Point', 'textarea', 'bullet_point', MAX_BULLETS, '');
+});
+
+// Generic Keywords
+$(document).on('click', '#addmoregk', (e) => {
+    e.preventDefault();
+    addField('gk_container', 'Generic Keyword', 'input', 'generic_keyword', MAX_GK, '');
+});
+$(document).on('click', '#removelastgk', (e) => {
+    e.preventDefault();
+    removeField('gk_container', 'Generic Keyword', 'input', 'generic_keyword', MAX_GK, '');
+});
+
+// Special Features
+$(document).on('click', '#addmorespecial_features', (e) => {
+    e.preventDefault();
+    addField('special_features_container', 'Special Features', 'input', 'special_feature', MAX_SPECIAL_FEATURES, 'special_featuresi');
+});
+$(document).on('click', '#removelastspecial_features', (e) => {
+    e.preventDefault();
+    removeField('special_features_container', 'Special Features', 'input', 'special_feature', MAX_SPECIAL_FEATURES, 'special_featuresi');
+});
+
+// Materials
+$(document).on('click', '#addmorematerials', (e) => {
+    e.preventDefault();
+    addField('materials_container', 'Material', 'input', 'material', MAX_materials, 'materialsi');
+});
+$(document).on('click', '#removelastmaterials', (e) => {
+    e.preventDefault();
+    removeField('materials_container', 'Material', 'input', 'material', MAX_materials, 'materialsi');
+});
+
+
+
+            // $(document).on('submit', '#amazonFormSubmit', function (e) {
+            //     e.preventDefault();
+            //     submitAmazonDraft(this);
+            // });
+
+
+            $(document).on('click', '#saveDraft, #SavenPublish', function (e) {
+    e.preventDefault();
+      $('#loaderContainer2').show();
+    const isDraft = $(this).attr('id') === 'saveDraft';
+    $('#onlydraft').val(isDraft ? '1' : '0');
+    submitAmazonForm($('#amazonFormSubmit'));
+});
+
+       $(document).ready(function () {
+    // $('#saveDraft, #SavenPublish').on('click', function (e) {
+    //     e.preventDefault(); // Prevent native form submission
+    //     const isDraft = $(this).attr('id') === 'saveDraft';
+    //     $('#onlydraft').val(isDraft);
+    // });
+
+    // Prevent accidental native submission via Enter key or other triggers
+    $('#amazonFormSubmit').on('submit', function (e) {
+        e.preventDefault();
+        // const $form = $('#amazonFormSubmit');
+        // console.log("Form Submitted");
+        // submitAmazonForm($form); // AJAX submission
+    });
+});
+
+
+function submitAmazonForm($form) {
+    const formElement = $form[0];
+    if (!formElement || !(formElement instanceof HTMLFormElement)) {
+        console.error('submitAmazonForm: Expected an HTMLFormElement.');
+        return;
+    }
+
+    const formData = new FormData(formElement);
+    const $errorContainer = $('#amazon_errors');
+    const $formContainer = $('#form-container');
+
+
+    $errorContainer.empty();
+
+    $.ajax({
+        headers: {
+            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+        },
+        type: "POST",
+        url: "{{ route('products.amazon.submitDraftDirect') }}",
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: function (response) {
+            console.log(response);
+            const result = response?.result ?? response;
+          if (Array.isArray(result?.issues) && result.issues.length > 0) {
+    const ul = $('<ul class="error-list"></ul>');
+
+    result.issues.forEach(issue => {
+        const rawMessage = issue?.message ?? 'Unknown issue';
+        const attribute = Array.isArray(issue?.attributeNames) ? issue.attributeNames.join(', ') : 'Unknown';
+
+        // Split message at "for the attribute"
+        let displayMessage = rawMessage;
+        const splitIndex = rawMessage.indexOf('for the attribute');
+        if (splitIndex !== -1) {
+            displayMessage = rawMessage.substring(splitIndex + 'for the attribute'.length).trim();
+        }
+
+        const li = $('<li class="error-item"></li>').text(`${displayMessage} [${attribute}]`);
+        ul.append(li);
+    });
+
+    $errorContainer.empty().append(
+
+   `<div class="alert alert-danger" role="alert">
+    <div class="col">
+        <h4 class="alert-heading">Listing Issues!</h4>
+        <p class="mb-0">${ul}</p>
+    </div>
+
+</div>`
+    );
+} else if (result.status === 'ACCEPTED') {
+                $('#loaderContainer2').hide();
+                $errorContainer.html(`<h3>Listing Submitted Successfully. Listing Submission Id:${result.submissionId}</h3>`);
+                $formContainer.hide();
+
+            } else {
+                $errorContainer.text('✅ No issues found');
+                console.warn('Unexpected response:', response);
+                $('#loaderContainer2').hide();
+                const result = response?.result ?? response;
+                if (result === 'product already exists in draft') {
+                    $errorContainer.html(`<div class="alert alert-danger" role="alert">
+    <div class="col">
+        <h4 class="alert-heading">Error!</h4>
+        <p class="mb-0">Product Already Exists in Draft.</p>
+    </div>
+    <div class="col-12 text-center"><button class="mx-0 btn btn btn-danger" onclick="window.location.reload()">OK</button></div>
+</div>`);
+                } else if (result === 'drafted') {
+                    $errorContainer.html(`<div class="alert alert-success" role="alert">
+    <div class="col">
+        <h4 class="alert-heading">Success!</h4>
+        <p class="mb-0">Product Drafted Successfully.</p>
+    </div>
+    <div class="col-12 text-center"><button class="mx-0 btn btn btn-success" onclick="window.location.reload()">OK</button></div>
+</div>`);
+                }
+                else{
+
+                }
+                $formContainer.hide();
+            }
+        },
+        error: function (xhr) {
+            console.error('AJAX error:', xhr.responseText);
+            $errorContainer.text('❌ Submission failed. Please try again.');
+            $('#loaderContainer2').hide();
+        }
+    });
+}
+
+        function findItemName1(itemname) {
             if (!itemname || itemname.trim().length === 0) return;
             $.ajax({
                 headers: { 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
@@ -255,7 +387,44 @@ function submitAmazonDraft(form) {
             });
         }
 
+async function findItemName(itemname) {
+    $('#loaderContainer').show();
+  const trimmed = itemname?.trim();
+  if (!trimmed) return;
+
+  try {
+    const response = await fetch('{{ route('products.amazon.findkeyword') }}', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+      },
+      body: JSON.stringify({ keyword: trimmed })
+    });
+
+    const data = await response.json();
+    if (data.status === 'success') {
+      const $productType = $('#productType');
+      const html = [
+        '<option value="">Select Product Type</option>',
+        ...data.options.map(opt => `<option value="${opt.value}">${opt.label}</option>`)
+      ].join('');
+
+      if (!data.options.length) $('#searchbykeyword').toggle();
+      $productType.html(html);
+      AIZ?.plugins?.bootstrapSelect?.('refresh');
+      $('#loaderContainer').hide();
+      $productType.focus();
+    } else {
+      console.warn('Unexpected response:', data);
+    }
+  } catch (err) {
+    console.error('Fetch error:', err);
+  }
+}
+
         function findAmazonkeywords(keyword) {
+              $('#loaderContainer').show();
             if (!keyword || keyword.trim().length === 0) return;
             $.ajax({
                 headers: {'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')},
@@ -269,6 +438,7 @@ function submitAmazonDraft(form) {
                         if (!response.options.length) { $('#searchbykeyword').hide(); }
                         $('#productType').html(html);
                         AIZ.plugins.bootstrapSelect('refresh');
+                          $('#loaderContainer').hide();
                     } else { console.warn('Unexpected response:', response); }
                 },
                 error: function(xhr) { console.error('AJAX error:', xhr.responseText); }
@@ -282,7 +452,7 @@ function submitAmazonDraft(form) {
     const productType = $(this).val();
     const productTypeText = $(this).find('option:selected').text();
     const itemName = $('input[name="item_name[0][value]"]').val();
-    
+
 
     if (!productType) return;
 

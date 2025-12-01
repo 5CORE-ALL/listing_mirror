@@ -28,6 +28,7 @@ use App\Services\Ebay\OfferService;
 use App\Services\Ebay\OAuthService;
 use App\Services\Ebay\EbayCatalogService;
 
+
 /*** Controller for managing Ebay listing products.
  ** Handles product type lookup, schema retrieval, draft submission,
  ** and communication with Ebay's Selling Partner API for product listings.
@@ -129,6 +130,13 @@ foreach ($aspects as $aspect) {
     }
 }
 
+$images=explode(',',$request->images[0]);
+
+$imagesurl_controller = new AizUploadController();
+                $imagesUrl=$imagesurl_controller->get_files_url($images);
+                $urls[]=array_column($imagesUrl, 'file_name');
+ 
+ 
         $product=[
             'sku'=>$request->sku,
             'product'=>[
@@ -137,7 +145,7 @@ foreach ($aspects as $aspect) {
                 'brand'=>$request->brand??$request->brand_custom,
                 'aspects'=>$pAspects,
                 //  'mpn' => $request->mpn ?? null,
-            'imageUrls' => $request->images ?? [],
+            'imageUrls' => $urls[0],
         ],
         'condition' => $request->condition ?? 'NEW',
         'availability' => [

@@ -15,7 +15,7 @@ class AppServiceProvider extends ServiceProvider
    */
   public function boot()
   {
-      \URL::forceScheme('http');
+      \URL::forceScheme('https');
 
       Schema::defaultStringLength(191);
       Paginator::useBootstrap();
@@ -28,7 +28,7 @@ class AppServiceProvider extends ServiceProvider
    */
   public function register()
   {
-      \URL::forceScheme('http');
+      \URL::forceScheme('https');
 
 
   }

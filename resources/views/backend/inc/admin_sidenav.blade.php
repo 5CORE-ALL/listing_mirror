@@ -46,32 +46,26 @@
 
 
                  {{-- listing temporary --}}
-                <li class="aiz-side-nav-item">
-                    <a href="#" class="aiz-side-nav-link">
-                        <div class="aiz-side-nav-icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="13.714" viewBox="0 0 16 13.714">
-                                <g id="Layer_2" data-name="Layer 2" transform="translate(-2 -4)">
-                                    <path id="Path_40719" data-name="Path 40719"
-                                        d="M17.429,4H2.571A.571.571,0,0,0,2,4.571V8a.571.571,0,0,0,.571.571h.571v8.571a.571.571,0,0,0,.571.571H16.286a.571.571,0,0,0,.571-.571V8.571h.571A.571.571,0,0,0,18,8V4.571A.571.571,0,0,0,17.429,4ZM15.714,16.571H4.286v-8H15.714Zm1.143-9.143H3.143V5.143H16.857Z"
-                                        fill="#575b6a" />
-                                    <path id="Path_40720" data-name="Path 40720"
-                                        d="M12.571,15.143H16A.571.571,0,0,0,16,14H12.571a.571.571,0,0,0,0,1.143Z"
-                                        transform="translate(-4.286 -4.286)" fill="#575b6a" />
-                                </g>
-                            </svg>
-                        </div>
-                        <span class="aiz-side-nav-text">{{translate('Listing Master')}}</span>
-                        <span class="aiz-side-nav-arrow"></span>
-                    </a>
-                    <!--Submenu-->
-                    <ul class="aiz-side-nav-list level-2">
-                        <li class="aiz-side-nav-item">
-                            <a href="javascript:void(0);" class="aiz-side-nav-link">
-                                <span class="aiz-side-nav-text">{{translate('MarketPlace')}}</span>
-                                <span class="aiz-side-nav-arrow"></span>
-                            </a>
-                            <ul class="aiz-side-nav-list level-3">
-                                    <li class="aiz-side-nav-item">
+                 <li class="aiz-side-nav-item">
+                        <a href="#" class="aiz-side-nav-link">
+                            <div class="aiz-side-nav-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="13.714" viewBox="0 0 16 13.714">
+                                    <g id="Layer_2" data-name="Layer 2" transform="translate(-2 -4)">
+                                        <path id="Path_40719" data-name="Path 40719"
+                                            d="M17.429,4H2.571A.571.571,0,0,0,2,4.571V8a.571.571,0,0,0,.571.571h.571v8.571a.571.571,0,0,0,.571.571H16.286a.571.571,0,0,0,.571-.571V8.571h.571A.571.571,0,0,0,18,8V4.571A.571.571,0,0,0,17.429,4ZM15.714,16.571H4.286v-8H15.714Zm1.143-9.143H3.143V5.143H16.857Z"
+                                            fill="#575b6a" />
+                                        <path id="Path_40720" data-name="Path 40720"
+                                            d="M12.571,15.143H16A.571.571,0,0,0,16,14H12.571a.571.571,0,0,0,0,1.143Z"
+                                            transform="translate(-4.286 -4.286)" fill="#575b6a" />
+                                    </g>
+                                </svg>
+                            </div>
+                            <span class="aiz-side-nav-text">{{translate('Marketplace')}}</span>
+                            <span class="aiz-side-nav-arrow"></span>
+                        </a>
+                        <!--Submenu-->
+                        <ul class="aiz-side-nav-list level-2">
+  <li class="aiz-side-nav-item">
                                         <a href="{{ route('marketplace.create') }}" class="aiz-side-nav-link {{ areActiveRoutes(['marketplace.create','marketplace.edit','marketplace.index'])}}">
                                             <span class="aiz-side-nav-text">{{translate('Add New MarketPlace')}}</span>
                                         </a>
@@ -82,67 +76,10 @@
                                             <span class="aiz-side-nav-text">{{translate('Market Places')}}</span>
                                         </a>
                                     </li>
-                            </ul>
-                        </li>
-                        <li class="aiz-side-nav-item">
-                            <a href="javascript:void(0);" class="aiz-side-nav-link">
-                                <span class="aiz-side-nav-text">{{translate('MarketPlace Credentials')}}</span>
-                                <span class="aiz-side-nav-arrow"></span>
-                            </a>
-                            <ul class="aiz-side-nav-list level-3">
-                                    <li class="aiz-side-nav-item">
-                                        <a href="{{ route('marketplace.credentials.create') }}" class="aiz-side-nav-link {{ areActiveRoutes(['marketplace.credentials.create', 'marketplace.credentials.create', 'marketplace.credentials.edit'])}}">
-                                            <span class="aiz-side-nav-text">{{translate('Add New Credentials')}}</span>
-                                        </a>
-                                    </li>
+                        </ul>
+                    </li>
 
-                                    <li class="aiz-side-nav-item">
-                                        <a href="{{ route('marketplace.credentials.index') }}" class="aiz-side-nav-link">
-                                            <span class="aiz-side-nav-text">{{translate('All Credentials')}}</span>
-                                        </a>
-                                    </li>
-                            </ul>
-                        </li>
-                        <li class="aiz-side-nav-item">
-                            <a href="javascript:void(0);" class="aiz-side-nav-link">
-                                <span class="aiz-side-nav-text">{{translate('MarketPlace Mappings')}}</span>
-                                <span class="aiz-side-nav-arrow"></span>
-                            </a>
-                            <ul class="aiz-side-nav-list level-3">
-                                    <li class="aiz-side-nav-item">
-                                        <a href="{{ route('marketplace.mappings.create') }}" class="aiz-side-nav-link {{ areActiveRoutes(['marketplace.mappings.index', 'marketplace.mappings.create', 'marketplace.mappings.edit'])}}">
-                                            <span class="aiz-side-nav-text">{{translate('Add New Mapping')}}</span>
-                                        </a>
-                                    </li>
 
-                                    <li class="aiz-side-nav-item">
-                                        <a href="{{ route('marketplace.mappings.index') }}" class="aiz-side-nav-link">
-                                            <span class="aiz-side-nav-text">{{translate('All Mappings')}}</span>
-                                        </a>
-                                    </li>
-                            </ul>
-                        </li>
-                        <li class="aiz-side-nav-item">
-                            <a href="javascript:void(0);" class="aiz-side-nav-link">
-                                <span class="aiz-side-nav-text">{{translate('Fields Master')}}</span>
-                                <span class="aiz-side-nav-arrow"></span>
-                            </a>
-                            <ul class="aiz-side-nav-list level-3">
-                                    <li class="aiz-side-nav-item">
-                                        <a href="{{ route('marketplace.fieldsmaster.create') }}" class="aiz-side-nav-link {{ areActiveRoutes(['marketplace.fieldsmaster.index', 'marketplace.fieldsmaster.create', 'marketplace.fieldsmaster.edit'])}}">
-                                            <span class="aiz-side-nav-text">{{translate('Add New Field')}}</span>
-                                        </a>
-                                    </li>
-
-                                    <li class="aiz-side-nav-item">
-                                        <a href="{{ route('marketplace.fieldsmaster.index') }}" class="aiz-side-nav-link">
-                                            <span class="aiz-side-nav-text">{{translate('All Fields')}}</span>
-                                        </a>
-                                    </li>
-                            </ul>
-                        </li>
-                    </ul>
-                </li>
                 {{-- listing temporary --}}
 
 
@@ -223,10 +160,46 @@
                             @can('add_new_product')
                             <li class="aiz-side-nav-item">
                                 <a class="aiz-side-nav-link" href="{{route('products.create')}}">
-                                    <span class="aiz-side-nav-text">{{translate('Add New product')}}</span>
+                                    <span class="aiz-side-nav-text">{{translate('Add New product (Amazon)')}}</span>
+                                </a>
+                            </li>
+                            <li class="aiz-side-nav-item">
+                                <a class="aiz-side-nav-link" href="{{route('walmart.create')}}">
+                                    <span class="aiz-side-nav-text">{{translate('Add New product (Walmart)')}}</span>
+                                </a>
+                            </li>
+                            <li class="aiz-side-nav-item">
+                                <a class="aiz-side-nav-link" href="{{route('shopify.create')}}">
+                                    <span class="aiz-side-nav-text">{{translate('Add New product (Shopify)')}}</span>
+                                </a>
+                            </li>
+                            <li class="aiz-side-nav-item">
+                                <a class="aiz-side-nav-link" href="{{route('ebay1.create')}}">
+                                    <span class="aiz-side-nav-text">{{translate('Add New product (Ebay1)')}}</span>
+                                </a>
+                            </li>
+                            <li class="aiz-side-nav-item">
+                                <a class="aiz-side-nav-link" href="{{route('ebay2.create')}}">
+                                    <span class="aiz-side-nav-text">{{translate('Add New product (Ebay2)')}}</span>
+                                </a>
+                            </li>
+                            <li class="aiz-side-nav-item">
+                                <a class="aiz-side-nav-link" href="{{route('ebay3.create')}}">
+                                    <span class="aiz-side-nav-text">{{translate('Add New product (Ebay3)')}}</span>
+                                </a>
+                            </li>
+                            <li class="aiz-side-nav-item">
+                                <a class="aiz-side-nav-link" href="{{route('shein.create')}}">
+                                    <span class="aiz-side-nav-text">{{translate('Add New product (Shein)')}}</span>
+                                </a>
+                            </li>
+                            <li class="aiz-side-nav-item">
+                                <a class="aiz-side-nav-link" href="{{route('temu.create')}}">
+                                    <span class="aiz-side-nav-text">{{translate('Add New product (Temu)')}}</span>
                                 </a>
                             </li>
                             @endcan
+
                             @can('show_all_products')
                             <li class="aiz-side-nav-item">
                                 <a href="{{route('products.all')}}" class="aiz-side-nav-link">
@@ -234,12 +207,12 @@
                                 </a>
                             </li>
                             @endcan
-                            
+
                         </ul>
                     </li>
                 @endcanany
 
-               
+
 
 
             </ul><!-- .aiz-side-nav -->
